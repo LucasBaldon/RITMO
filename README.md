@@ -1,7 +1,6 @@
 # RITMO
 Aplicação web responsiva para planejamento personalizado de treinos, cardio e alimentação, com cálculos nutricionais, mapas musculares interativos e histórico local. Desenvolvida em HTML, CSS e JavaScript, sem login, banco de dados ou dependências externas.
 
-
 ## Abrir o aplicativo
 
 No GitHub, use **Code → Download ZIP** e extraia o arquivo. A visualização do código no GitHub não executa o aplicativo. Se a prévia bloquear o JavaScript, abra o HTML baixado diretamente no navegador. Também é possível gerar o plano pressionando Enter nos campos de texto.
@@ -32,18 +31,6 @@ O cardio aparece separado da contagem de exercícios. Finalizar uma sessão libe
 O salvamento opcional usa localStorage, na chave `ritmo.portfolio.v2`. Não há sincronização entre navegadores ou dispositivos. Uma cópia do HTML não inclui seu histórico. Mudar o caminho do arquivo, trocar de navegador ou limpar dados pode tornar os registros inacessíveis. Em dispositivos compartilhados, evite salvar o perfil.
 
 **Limpar** reinicia o formulário. **Apagar dados locais**, na seção de privacidade, remove a cópia do aplicativo nesse navegador. O calendário permite excluir apenas um dia ou todo o histórico.
-
-## Desenvolvimento e testes
-
-O código-fonte está em `index.html`. Para executar o teste automatizado com Python 3 e Chromium, abra o terminal na pasta do projeto e execute
-
-```sh
-python -m pip install playwright
-python -m playwright install chromium
-python teste.py
-```
-
-A variável de ambiente opcional `CHROMIUM` permite indicar o caminho de um executável existente. O teste usa um perfil de navegador temporário e dados fictícios. A matriz de planos está em `matrix.js`. Consulte [o diagnóstico](DIAGNOSTICO.md) para conhecer a cobertura e os limites.
 
 ## Créditos
 
