@@ -1,19 +1,23 @@
 # RITMO
 Aplicação web responsiva para planejamento personalizado de treinos, cardio e alimentação, com cálculos nutricionais, mapas musculares interativos e histórico local. Desenvolvida em HTML, CSS e JavaScript, sem login, banco de dados ou dependências externas.
 
-## Abrir o aplicativo
+## Build 2026.12.29
 
-No GitHub, use **Code → Download ZIP** e extraia o arquivo. A visualização do código no GitHub não executa o aplicativo. Se a prévia bloquear o JavaScript, abra o HTML baixado diretamente no navegador. Também é possível gerar o plano pressionando Enter nos campos de texto.
+[Abrir o RITMO](https://lucasbaldon.github.io/RITMO/) · [Baixar a build em ZIP](builds/RITMO-2026.12.29.zip?raw=true)
 
-Aplicativo de treino e alimentação em português. Funciona offline em um único arquivo HTML, com JavaScript, CSS e ilustrações incorporados.
+A aba **Guia** reúne 31 explicações com exemplos e busca. Para treinos de duas horas, o plano reserva 10 minutos de aquecimento e de 30 a 45 minutos de cardio. Se houver tempo livre, é possível completar a sessão com caminhada leve e recalcular o gasto e o cardápio.
 
 ## Como usar
 
-1. Extraia o pacote e abra o arquivo `index.html` no navegador.
+1. Abra o site ou extraia o ZIP e abra `Ritmo_Local.html` no navegador.
 2. Preencha o perfil. Para manter as informações entre sessões, marque **Salvar neste navegador**.
 3. Escolha **Ver meu plano**. Em **Meu treino**, selecione o dia e use **Ver** ou **Trocar** para consultar ou substituir um exercício.
 4. Registre as séries se quiser. Marque os exercícios concluídos e o cardio, quando previsto, antes de selecionar **Finalizar treino**.
 5. Consulte **Histórico de exercícios**. Em **Alimentação**, confira as estimativas. Use **Editar perfil** para atualizar o plano ou **Imprimir / salvar PDF** para guardar uma cópia legível.
+
+## Instalação e uso offline
+
+No site, aguarde o primeiro carregamento completo e use a opção de instalação do navegador, se disponível. No ZIP, abra `Ritmo_Local.html` diretamente para usar a versão independente. O histórico fica no navegador de origem. Use a exportação e importação de registros em **Histórico de exercícios** para transportar uma cópia dos exercícios.
 
 ## Calendário
 
@@ -24,7 +28,7 @@ Aplicativo de treino e alimentação em português. Funciona offline em um únic
 | Âmbar | Há registros antigos sem confirmação suficiente da conclusão. |
 | Sem cor | Não há registros para a data. |
 
-O cardio aparece separado da contagem de exercícios. Finalizar uma sessão libera as marcações para o treino seguinte. Ao editar o plano, registros incompatíveis são arquivados como parciais.
+O cardio conta como uma etapa no progresso da sessão. Finalizar uma sessão libera as marcações para o treino seguinte. Ao editar o plano, registros incompatíveis são arquivados como parciais.
 
 ## Privacidade
 
@@ -37,3 +41,4 @@ O salvamento opcional usa localStorage, na chave `ritmo.portfolio.v2`. Não há 
 Desenvolvido por Lucas Baldon do Nascimento. Ilustrações do Open Exercise Illustrations (CC0) e imagens criadas para o Ritmo, conforme os créditos do aplicativo. O aviso de licença MIT dos recursos anatômicos está preservado no código.
 
 Projeto educativo. As estimativas nutricionais e as ilustrações de exercícios não substituem avaliação profissional.
+
