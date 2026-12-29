@@ -1,9 +1,13 @@
 # RITMO
 Aplicação web responsiva para planejamento personalizado de treinos, cardio e alimentação, com cálculos nutricionais, mapas musculares interativos e histórico local. Desenvolvida em HTML, CSS e JavaScript, sem login, banco de dados ou dependências externas.
 
-## Build 2026.12.29
+## Build 2026.12.29.2
 
-[Abrir o RITMO](https://lucasbaldon.github.io/RITMO/) · [Baixar a build em ZIP](builds/RITMO-2026.12.29.zip?raw=true)
+[Abrir o RITMO](https://lucasbaldon.github.io/RITMO/) · [Baixar a build em ZIP](builds/RITMO-2026.12.29.2.zip?raw=true)
+
+Em **Alimentação**, a água total estimada em litros por dia aparece junto dos macronutrientes. Inclui a água dos alimentos e das bebidas. Para adultos, o cálculo usa a energia dos macros do dia, que já considera a rotina e o treino planejado. Para adolescentes e quando o gasto fica fora da faixa de 1.600 a 4.500 kcal, o app mostra uma referência geral. A estimativa não mede perdas por suor ou calor.
+
+Ao adicionar ou retirar a caminhada opcional, o app recalcula o gasto da sessão e o gasto diário estimado para adultos. O total diário desconta a energia já prevista pela rotina durante o mesmo período.
 
 A aba **Guia** reúne 31 explicações com exemplos e busca. Para treinos de duas horas, o plano reserva 10 minutos de aquecimento e de 30 a 45 minutos de cardio. Se houver tempo livre, é possível completar a sessão com caminhada leve e recalcular o gasto e o cardápio.
 

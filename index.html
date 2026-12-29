@@ -175,7 +175,7 @@ header{max-width:960px;gap:8px}header .brand{margin-right:auto}
 <details><summary><b>IP</b> · Protocolo de Internet</summary><p>Um endereço IP identifica uma conexão na rede.</p><p class="exemplo"><strong>Exemplo</strong><br>Ao abrir uma página hospedada, o servidor pode registrar o endereço IP da conexão.</p></details>
 <details><summary><b>IA e CC0</b> · Inteligência artificial e Creative Commons Zero</summary><p>IA indica como uma imagem foi criada. CC0 é uma declaração que permite reutilizar uma obra sem pedir autorização.</p><p class="exemplo"><strong>Exemplo</strong><br>Um desenho pode ter sido criado com IA. Outro pode vir de uma coleção disponibilizada sob CC0.</p></details>
 <details><summary><b>HTML</b> · Linguagem de marcação de hipertexto</summary><p>É o formato usado para organizar uma página da internet.</p><p class="exemplo"><strong>Exemplo</strong><br>O arquivo do RITMO com final .html abre no navegador.</p></details>
-</div></section><button class="compact" id="print">Imprimir / salvar PDF</button></div><footer><strong style="display:block;margin-bottom:6px;color:var(--ink)">Desenvolvido por Lucas Baldon do Nascimento · Build 2026.12.29</strong>Estimativas gerais. Consulte um profissional para orientação individual. Salvamento local opcional, sem conta. Você pode apagar os dados a qualquer momento.</footer><section id="extra" tabindex="-1"><h2>Privacidade e uso responsável</h2><p>Os dados são processados no navegador, sem cadastro ou envio pelo aplicativo. Se você ativar o salvamento local, perfil e registros ficam neste navegador (localStorage). Em modo privado ou se o navegador bloquear o armazenamento, podem ser perdidos. Não use em dispositivos compartilhados sem apagar os dados. A hospedagem, quando publicada, poderá registrar informações técnicas de acesso, como IP.</p><p>Treinos padronizados e estimativas nutricionais educativas; não substituem avaliação profissional. Ilustrações geradas por IA, sem validação profissional da técnica. Fontes das imagens: Open Exercise Illustrations (CC0) e ilustrações criadas especificamente para o Ritmo. Nenhum recurso visual externo é carregado.</p><button id="apagar" type="button">Apagar dados locais</button><button type="button" class="compact" id="voltar">Voltar ao início ↑</button></section></main>
+</div></section><button class="compact" id="print">Imprimir / salvar PDF</button></div><footer><strong style="display:block;margin-bottom:6px;color:var(--ink)">Desenvolvido por Lucas Baldon do Nascimento · Build 2026.12.29.2</strong>Estimativas gerais. Consulte um profissional para orientação individual. Salvamento local opcional, sem conta. Você pode apagar os dados a qualquer momento.</footer><section id="extra" tabindex="-1"><h2>Privacidade e uso responsável</h2><p>Os dados são processados no navegador, sem cadastro ou envio pelo aplicativo. Se você ativar o salvamento local, perfil e registros ficam neste navegador (localStorage). Em modo privado ou se o navegador bloquear o armazenamento, podem ser perdidos. Não use em dispositivos compartilhados sem apagar os dados. A hospedagem, quando publicada, poderá registrar informações técnicas de acesso, como IP.</p><p>Treinos padronizados e estimativas nutricionais educativas; não substituem avaliação profissional. Ilustrações geradas por IA, sem validação profissional da técnica. Fontes das imagens: Open Exercise Illustrations (CC0) e ilustrações criadas especificamente para o Ritmo. Nenhum recurso visual externo é carregado.</p><button id="apagar" type="button">Apagar dados locais</button><button type="button" class="compact" id="voltar">Voltar ao início ↑</button></section></main>
 <dialog id="confirmarLimpeza" aria-labelledby="tituloLimpar" aria-describedby="textoLimpar">
 <h2 id="tituloLimpar">Limpar todas as informações do perfil?</h2>
 <p id="textoLimpar">Os campos voltarão aos valores iniciais. A preferência de salvamento será mantida. O histórico de exercícios e os dados já salvos no navegador serão mantidos.</p>
@@ -2830,7 +2830,19 @@ function alimentacao() {
   const planoDia = ref ? painelMacros(dia, peso, o) : referenciaMacros(perfil, dia);
   if(!descanso&&adulto&&dia>=1600&&dia<=4500)
     html+='<p class="muted">O cálculo do dia já considera o aquecimento. '+(ref?'A proteína segue o peso e o objetivo. Carboidratos e gorduras acompanham a energia estimada.':'As proporções usam a energia estimada do dia.')+'</p>';
+  // Água total (alimentos + bebidas). A energia dos macros já inclui a rotina
+  // e o adicional da sessão. Não somar o treino ou o pós-treino novamente.
+  // Referências: Manual MSD, Overview of Nutrition; EFSA, DRVs for water (2010).
+  const [proteinas, carboidratos, gorduras] = planoDia.meta;
+  const geral = !adulto || dia < 1600 || dia > 4500;
+  const litros = geral ? (sexo === "F" ? 2 : 2.5)
+    : (4 * (proteinas + carboidratos) + 9 * gorduras) / 1000;
+  const agua = '<p id="aguaDia" style="border:1px solid var(--line);border-radius:13px;padding:12px 14px;margin:12px 0;line-height:1.5">' +
+    '<strong>Água total · ≈ ' + litros.toFixed(1).replace(".", ",") + ' L/dia</strong> ' +
+    '<small class="muted">(' + (geral ? 'referência geral' : 'estimativa') +
+    ' incluindo alimentos e bebidas)</small></p>';
   $("nutri").innerHTML = html + planoDia.html;
+  $("nutri").querySelector(".macros").insertAdjacentHTML("afterend", agua);
   mostrarMenu(planoDia.meta, descanso ? null : adulto ? adicional : sessao.kcal);
 }
 function textoAlimentacao() {
