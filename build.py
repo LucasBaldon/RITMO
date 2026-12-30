@@ -64,7 +64,8 @@ register = """
 if ('serviceWorker' in navigator && location.protocol!=='file:'){
   navigator.serviceWorker.register('./sw.js').catch(()=>console.warn('Offline indisponível'));
 }"""
-write("index.html", layout + "<script>\n" + web + register + end)
+web_layout = replace_once(layout, " · local</strong>", "</strong>")
+write("index.html", web_layout + "<script>\n" + web + register + end)
 for name in files[1:4]:
     copyfile(ROOT / 'assets' / name, OUT / name)
 worker = (ROOT / "assets/sw.js").read_text(encoding="utf-8")
