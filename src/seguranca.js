@@ -17,7 +17,10 @@ $('saude0').onchange=()=>{
   avisoSaude();
 };
 function positivo(){return perguntasDOM.some(el=>el.value==='sim')}
-$('liberado').onchange=avisoSaude;
+$('liberado').onchange=()=>{
+  if(anterior && !$('liberado').checked) reconfirmar=true;
+  avisoSaude();
+};
 function avisoSaude(){
   if($('liberado').hasAttribute('aria-invalid')||$('saude0').hasAttribute('aria-invalid')){
     limparErro();
@@ -88,13 +91,17 @@ function bloquearMovimento(i,modo){
 }
 function guiado(k){return movimentosGuiados.some(x=>x[0]===k)}
 function temFiltro(){return ['joelho','ombro','lombar'].some(k=>$(k).checked)}
-function adaptado(){return assistido()}
-function restrito(){return adaptado()||+val('idade')<18}
+
+function restrito(){return assistido()||+val('idade')<18}
 function orientar(){
   const textos=[];
+  if(!restrito()&&!positivo()&&!temFiltro()&&!apoioPontual()&&+val('idade')<60){
+    textos.push("Termine com técnica estável e 1 a 3 repetições em reserva. Comece com mais folga se estiver aprendendo.");
+    if(val("modalidade")==="cal")textos.push("Se a faixa ficar fácil, desacelere a descida ou use uma variação mais difícil com controle.");
+  }
   if(+val('idade')<18)textos.push('Supervisão de profissional qualificado. Use cargas leves a moderadas, sem testes de carga máxima.');
   if(+val('idade')>=60)textos.push('Prefira máquinas ou versões com suporte. Pratique equilíbrio com apoio estável durante o aquecimento. Mantenha uma carga moderada que consiga controlar. Progrida aos poucos, sem treinar até a falha.');
-  if(adaptado())textos.push('Versões adaptadas têm prioridade sobre os equipamentos escolhidos. Confira a capacidade do assento e dos aparelhos. Respeite a liberação profissional e pare se houver dor ou tontura.');
+  if(assistido())textos.push('Versões adaptadas têm prioridade sobre os equipamentos escolhidos. Confira a capacidade do assento e dos aparelhos. Respeite a liberação profissional e pare se houver dor ou tontura.');
   if(positivo())textos.push('Siga os limites da liberação médica. Pare se surgirem sintomas.');
   if(apoioPontual())textos.push('Confira a capacidade dos aparelhos. Alguns movimentos com o peso corporal foram ajustados.');
   if(temFiltro())textos.push('O filtro pode mudar o grupo trabalhado. Confirme as alternativas com o profissional que acompanha sua lesão.');
@@ -116,45 +123,8 @@ const movimentosGuiados=[
  ['ombros','Elevação lateral curta sentada',1,'Com o tronco apoiado, afaste os braços um pouco do corpo, sem peso, e volte lentamente.','deltoids',[]],
  ['ponta','Elevação de calcanhares com apoio',8,'Com os dois pés no chão e apoio firme, suba e desça os calcanhares juntos.','calves',[]]
 ];
-// Esquemas de posição e direção. O mapa anatômico é renderizado separadamente.
-function esquema(id,final){
-  const parede=id==='parede',ponta=id==='ponta',levanta=id==='cadeira'&&final;
-  const base=parede?'M142 14V166':ponta?'M126 85H149V166':'M38 45V166M38 112H94V166';
-  let cabeca=[60,42],torso='M60 61L60 101',pernas='M60 101H103V159H122',bracos='M62 65L69 92L96 96';
-  if(parede){
-    cabeca=final?[115,40]:[88,29];
-    torso=final?'M105 55L76 99':'M82 47L64 101';
-    pernas=(final?'M76 99':'M64 101')+'L43 159H61';
-    bracos=final?'M105 56L112 85L138 58':'M82 52L111 55L138 58';
-  }else if(ponta||levanta){
-    const y=ponta&&final?9:0;
-    cabeca=[83,28-y];torso='M83 '+(46-y)+'v45';
-    pernas='M83 '+(91-y)+'v'+68+'L101 159';
-    bracos=ponta?'M84 '+(53-y)+'L105 77L130 80':'M84 51V102';
-  }else if(id==='cadeira')bracos='M62 64L89 77L118 79';
-  else if(id==='rosca'||id==='extensao')bracos=(id==='rosca')===final?'M62 64L69 94L87 67':'M62 64L69 94L99 90';
-  else if(id==='posterior')pernas=final?'M60 101H103L91 159H110':'M60 101H103L126 159H145';
-  else if(id==='calcanhar'&&final)pernas='M60 101L103 94L103 149L122 159';
-  else if(id==='ombros')bracos=final?'M62 64L87 78L110 88':'M62 64L69 92L76 117';
-  else if(id==='escapula')bracos=final?'M59 64L48 93L76 96':'M64 64L75 93L103 96';
-  const ponto={abdomen:[67,86],gluteo:[58,101],escapula:[51,65],ombros:[61,64],parede:[105,63],cadeira:[83,107],rosca:[68,77],extensao:[67,80],posterior:[84,101],calcanhar:[103,122],ponta:[83,114]}[id];
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 180" width="340" height="360">
-  <defs><linearGradient id="cor"><stop stop-color="#626270"/><stop offset=".45" stop-color="#dedee3"/><stop offset="1" stop-color="#71717d"/></linearGradient></defs>
-  <rect width="170" height="180" rx="10" fill="white"/>
-  <g fill="none" stroke-linejoin="round" stroke-linecap="round">
-  <path d="${base}M18 166H152" stroke="#444452" stroke-width="5"/>
-  <path d="${pernas}" stroke="#90909e" stroke-width="13"/>
-  <path d="${torso}" stroke="#787886" stroke-width="23"/>
-  <path d="${torso}" stroke="#bbbcc6" stroke-width="15"/>
-  <path d="${bracos}" stroke="#60606b" stroke-width="12"/>
-  <path d="${bracos}" stroke="#cacbd1" stroke-width="9"/>
-  </g><ellipse cx="${cabeca[0]}" cy="${cabeca[1]}" rx="11" ry="14" fill="url(#cor)"/>
-  ${final?'<circle cx="'+ponto[0]+'" cy="'+ponto[1]+'" r="10" fill="#7b42bc" fill-opacity=".6" stroke="#6c38ad"/>':''}</svg>`;
-  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
-}
 for(const [id,nome,g,como,musculo,aux] of movimentosGuiados){
   D.ex[id]=[nome];motivos[id]=como;ativacao[id]=[[musculo],aux];
-  imagens[id]={frames:[esquema(id,false),esquema(id,true)],source:'Esquema de movimento'};
 }
 for(const ex of Object.values(D.ex))ex[0]=ex[0][0].toLocaleUpperCase('pt-BR')+ex[0].slice(1);
 function permitidos(){
@@ -174,3 +144,4 @@ function adaptarLista(lista){
   }
   return escolhidos.slice(0,8);
 }
+

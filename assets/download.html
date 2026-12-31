@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RITMO · Build {{VERSAO}} offline</title>
+<style>
+body{margin:0;background:#f5f6fa;color:#202637;font:16px/1.55 system-ui,sans-serif}
+main{max-width:32rem;margin:10vh auto;padding:1.6rem}h1{font-size:2.2rem;line-height:1.15}
+a{color:#4053b8}button{cursor:pointer;border:0;background:#3949b6;color:white;font:inherit;font-weight:650;border-radius:.9rem;padding:.9rem 1.25rem}
+button:disabled{opacity:.65}small{color:#526081;letter-spacing:.08em}
+@media(prefers-color-scheme:dark){body{background:#151b29;color:#edf2ff}a,small{color:#bfcaff}}
+</style>
+<main><small>RITMO · BUILD {{VERSAO}}</small>
+<h1>Seu treino offline</h1>
+<p>O pacote inclui os 69 vídeos. Extraia o ZIP e abra <strong>Ritmo_Local.html</strong> no navegador. Para levar seu histórico, exporte um backup no site e restaure na cópia local.</p>
+<button id="baixar">Baixar ZIP · 12,75 MB</button>
+<p role="status" id="estado"></p><a href="../">Abrir o RITMO online</a>
+</main>
+<script>
+const btn=document.getElementById("baixar"),msg=document.getElementById("estado");
+btn.onclick=async()=>{
+  btn.disabled=true;
+  const nome="RITMO_Build_{{VERSAO}}";
+  msg.textContent="Preparando o arquivo…";
+  try{
+    const partes=await Promise.all([1,2].map(async i=>{
+      const r=await fetch(nome+".part"+i);
+      if(!r.ok)throw Error();
+      return r.arrayBuffer();
+    }));
+    const zip=new Blob(partes,{type:"application/zip"});
+    const digest=await crypto.subtle.digest("SHA-256",await zip.arrayBuffer());
+    if(Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,"0")).join("")!=="{{SHA256}}")throw Error();
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(zip);a.download=nome+".zip";a.textContent="Baixar novamente";
+    msg.replaceChildren("Arquivo verificado. ",a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},120000);
+  }catch{msg.textContent="Falha ao carregar ou verificar o pacote. Confira sua conexão e tente de novo."}
+  finally{btn.disabled=false}
+};
+</script></html>

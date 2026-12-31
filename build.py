@@ -1,76 +1,73 @@
-"""Gera a versão avulsa e a versão web. Requer Python 3.9+."""
+"""Compila a versão para Pages e o HTML offline com Python 3.9+."""
 import base64
+import hashlib
 import json
-import re
-from hashlib import sha256
 from pathlib import Path
-from shutil import copyfile
+import re
+import shutil
+import zipfile
 
-VERSION = "2026.12.30.8"
+VERSION = "8.1"
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "dist"
-OUT.mkdir(exist_ok=True)
-MODULES = ("dados imagens interface treino historico execucao seguranca "
-           "alimentacao backup persistencia inicio").split()
+MODULES = """dados imagens interface perfil impressao diario detalhes sessao treino
+historico execucao seguranca alimentacao backup persistencia semana trocasMenu
+treinador painel inicio instalacao""".split()
 
 
-def read(name):
-    return (ROOT / "src" / name).read_text(encoding="utf-8")
+def read(path):
+    return (ROOT / path).read_text(encoding="utf8")
 
 
-def write(name, text):
-    (OUT / name).write_bytes(text.encode("utf-8"))
+def write(path, data):
+    (OUT / path).write_bytes(data.encode("utf8"))
 
 
-def replace_once(text, marker, replacement):
-    if text.count(marker) != 1:
-        raise ValueError(f"Marcador ausente ou repetido {marker}")
-    return text.replace(marker, replacement)
+def embed(match):
+    path = ROOT / match[1]
+    raw = path.read_bytes()
+    if path.stem != hashlib.sha256(raw).hexdigest()[:24] or raw[4:8] != b"ftyp":
+        raise ValueError(path)
+    shutil.copyfile(path, OUT / match[1])
+    return "data:video/mp4;base64," + base64.b64encode(raw).decode("ascii")
 
 
-layout = replace_once(read("layout.html").replace("{{VERSAO}}", VERSION), "/* ESTILOS */", read("estilos.css"))
-code = "\n".join(f"// {m}.js\n{read(m+'.js')}" for m in MODULES)
-if "</script" in code.lower():
-    raise ValueError("Fechamento de script indevido")
-end = "\n</script></html>\n"
-local = re.sub('<link rel="(?:manifest|apple-touch-icon|icon)"[^>]*>', '', layout)
-local = replace_once(local, "connect-src 'self'", "connect-src 'none'")
-write("Ritmo_Local.html", local + "<script>\n" + code + end)
+def build():
+    (OUT / "media").mkdir(parents=True, exist_ok=True)
+    layout = read("src/layout.html").replace("{{VERSAO}}", VERSION)
+    layout = layout.replace("/* ESTILOS */", read("src/estilos.css"))
+    js = "".join("// " + m + ".js\n" + read("src/" + m + ".js") + "\n" for m in MODULES)
+    if "</script" in js.lower():
+        raise ValueError("Fechamento de script em módulo")
+    page = layout + "<script>\n" + js + "</script></html>\n"
+    local, count = re.subn(r"\./(media/[a-f0-9]{24}\.mp4)", embed, page)
+    if count != 69 or local.count("data:image/webp;base64,") != 138:
+        raise ValueError("Catálogo incompleto")
+    write("Ritmo_Local.html", local)
+    links = '<link rel="manifest" href="app.webmanifest"><link rel="icon" href="192.png"><link rel="apple-touch-icon" href="192.png">'
+    web = page.replace("<title>", links + "<title>").replace("connect-src 'none'", "connect-src 'self'")
+    write("index.html", web.replace(" · local</strong>", "</strong>"))
+    files = ["index.html", "app.webmanifest", "192.png", "512.png"]
+    for name in files[1:]:
+        shutil.copyfile(ROOT / "assets" / name, OUT / name)
+    worker = read("assets/sw.js").replace("/* FILES */", json.dumps(files))
+    digest = hashlib.sha256(worker.encode())
+    for name in files:
+        digest.update((OUT / name).read_bytes())
+    write("sw.js", worker.replace("CACHE_VERSION", digest.hexdigest()[:16]))
+    with zipfile.ZipFile(OUT / f"RITMO_Build_{VERSION}.zip", "w") as archive:
+        for name, data in [("Ritmo_Local.html",local),("CREDITOS.md",read("CREDITOS.md"))]:
+            archive.writestr(zipfile.ZipInfo(name),data.encode(),compress_type=zipfile.ZIP_DEFLATED)
 
-# O pacote instalável evita transferir a mídia em Base64 no HTML.
-media = OUT / "media"
-media.mkdir(exist_ok=True)
-files = ["index.html", "app.webmanifest", "192.png", "512.png"]
 
 
-def extract(match):
-    raw = base64.b64decode(match[1], validate=True)
-    if raw[8:12] != b"WEBP":
-        raise ValueError("Ilustração inválida")
-    name = "media/" + sha256(raw).hexdigest()[:24] + ".webp"
-    if name not in files:
-        files.append(name)
-        (OUT / name).write_bytes(raw)
-    return "./" + name
+    # Fim da geração. O pacote distribuído pela página mantém o ZIP original.
+    data = (OUT / f"RITMO_Build_{VERSION}.zip").read_bytes()
+    pivot = (len(data) + 5999) // 6000 * 3000
+    for i, part in enumerate((data[:pivot], data[pivot:]), 1):
+        (OUT / f"RITMO_Build_{VERSION}.part{i}").write_bytes(part)
+    page = read("assets/download.html").replace("{{VERSAO}}", VERSION)
+    write(f"RITMO_Build_{VERSION}.html", page.replace("{{SHA256}}", hashlib.sha256(data).hexdigest()))
 
-
-web, count = re.subn(r"data:image/webp;base64,([a-zA-Z0-9+/=]+)", extract, code)
-if count != 110:
-    raise ValueError(f"Conferir catálogo, encontradas {count} imagens")
-for old in media.glob("*.webp"):
-    if old.relative_to(OUT).as_posix() not in files:
-        old.unlink()
-register = """
-if ('serviceWorker' in navigator && location.protocol!=='file:'){
-  navigator.serviceWorker.register('./sw.js').catch(()=>console.warn('Offline indisponível'));
-}"""
-web_layout = replace_once(layout, " · local</strong>", "</strong>")
-write("index.html", web_layout + "<script>\n" + web + register + end)
-for name in files[1:4]:
-    copyfile(ROOT / 'assets' / name, OUT / name)
-worker = (ROOT / "assets/sw.js").read_text(encoding="utf-8")
-worker = replace_once(worker, "/* FILES */", json.dumps(files))
-digest = sha256(worker.encode())
-for name in files:
-    digest.update((OUT / name).read_bytes())
-write("sw.js", replace_once(worker, "CACHE_VERSION", digest.hexdigest()[:16]))
+if __name__ == "__main__":
+    build()

@@ -1,6 +1,14 @@
 # Histórico de versões
 
-## 2026.12.30.8 · Versão pública
+## 8.1 · 31/12/2026
+
+- Diário alimentar com metas do plano, alimentos personalizados e confirmação interna ao excluir itens ou refeições. O dia pode ficar vazio. As trocas de porções continuam disponíveis sem lista de compras.
+- Correções em Puxar e ABCD, ordem de exercícios, volume do PPL, calistenia, esforço e conclusão por séries. A finalização fica após os exercícios.
+- Revisão da estimativa de gasto, porções, filtros alimentares, fibras e lembrete de B12.
+- Demonstrações em MP4 com duas posições estáticas por exercício. Cache de vídeos sob demanda, biblioteca, favoritos, anotações e painel semanal.
+- Mantida a chave de armazenamento da versão pública. Triagem atual exigida ao retomar.
+
+## 2026.12.30.8
 
 - A flexão fechada e outras variantes usam a mesma regra por código final em todas as modalidades. O filtro de joelho preserva a variedade dos dias de superiores sem exercícios afetados.
 - Minutos de cardio reduzidos por restrição não aumentam o orçamento para séries. As trocas recalculam o fator de gasto quando alteram a composição de uma sessão totalmente guiada.

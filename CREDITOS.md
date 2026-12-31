@@ -2,7 +2,7 @@
 
 RITMO é um projeto de portfólio de Lucas Baldon do Nascimento. Não foi atribuída uma nova licença ao aplicativo nesta revisão.
 
-- O catálogo identifica a origem das imagens em src/imagens.js. Inclui ilustrações da coleção Open Exercise Illustrations, indicada como CC0, e imagens criadas para o RITMO. Os esquemas vetoriais dos movimentos com apoio estão em src/seguranca.js.
+- Os 69 movimentos, o formato MP4 e os 138 quadros de apoio foram gerados para esta edição com o renderizador programático. A criação utilizou assistência de IA. São ilustrações 3D, sem filmagem ou captura de um profissional.
 - O mapa anatômico utiliza material de react-native-body-highlighter 3.2.0. O aviso abaixo consta também em src/dados.js e é mantido nas duas distribuições.
 - Os dados de alimentação combinam referências da TACO, valores aproximados e exemplos de rótulos. As estimativas são educativas.
 

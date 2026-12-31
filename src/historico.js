@@ -25,7 +25,7 @@ function botoesHistorico(media, data, render) {
     const b = document.createElement("button");
     b.type = "button";
     b.id = tudo ? "apagarTudo" : "apagarDia";
-    b.textContent = tudo ? "Apagar todo o histórico" : "Apagar dia " + dia;
+    b.textContent = tudo ? "Apagar todos os treinos" : "Apagar treino de " + dia;
     const alvo = (h) => tudo || dataHistorico(h) === data;
     b.disabled = !historico.some(alvo);
     b.onclick = () => {
@@ -39,11 +39,12 @@ function botoesHistorico(media, data, render) {
         return;
       const antes = historico,
         marcas = feitos;
+      rascunhos.clear();
       historico = antes.filter((h) => !alvo(h));
       feitos = new Set();
       if (!tudo)
         agenda.forEach((s, i) =>
-          s.itens.forEach((x, j) => {
+          s.itens.forEach((_, j) => {
             if (
               marcas.has(i + "-" + j) &&
               historico.some((h) => h.id === chaveRegistro(s, j) && h.feito && !h.arquivado)
@@ -94,7 +95,7 @@ function registrarConclusao(s, i, feito) {
   if (feito && !h) {
     h = {
       id,
-      k: s.itens[i][0],
+      k: s.itens[i][0],foco:s.itens[i][4],
       dia: s.dia,
       sessao: s.nome,
       series: s.itens[i][1],
@@ -116,7 +117,7 @@ function tema(escuro) {
   $("tema").setAttribute("aria-pressed", String(escuro));
   salvarLocal();
 }
-$("tema").onclick = () => tema(!document.body.classList.contains("theme-dark"));
+$("tema").onclick = () => {extras.auto=false;tema(!document.body.classList.contains("theme-dark"));if($("autoTema"))$("autoTema").checked=false};
 $("guardar").onchange = () => {
   $("localstatus").textContent = $("guardar").checked
     ? "Os dados serão salvos ao confirmar o perfil."
@@ -140,8 +141,7 @@ function chaveData(d) {
   );
 }
 function abrirCalendario() {
-  const media = $("media");
-  $("nome").textContent = "Histórico de exercícios";
+  const media = $("historico82");
   let mes = new Date();
   mes.setDate(1);
   let selecionado = chaveData(new Date());
@@ -166,7 +166,7 @@ function abrirCalendario() {
       proximo,
       hoje,
     );
-    painelHistorico(media,render);media.append(nav);
+    media.append(el("h2","Histórico"),nav);
     anterior.onclick = () => {
       mes.setMonth(mes.getMonth() - 1);
       selecionado = chaveData(mes);
@@ -199,29 +199,25 @@ function abrirCalendario() {
       const hs = porData.get(key)||[];
       const b = el("button", String(i), "cal-dia");
       b.type = "button";
-      if (hs.length) {
-        dias++;
-        b.classList.add("cal-" + statusDia(hs));
-        b.append(el("small", String(hs.length) + " reg."));
-      }
+      const food=itens82(key).length>0,st=statusDia(hs);
+      const tag=hs.length?(st==="completo"?"T":st==="misto"?"T/P":"P"):"";
+      b.append(el("small",[tag,food?"A":""].filter(Boolean).join(" ")||" "));
       b.setAttribute("aria-pressed", String(key === selecionado));
-      b.setAttribute("aria-label", key + ", " + hs.length + " registros, " + statusDia(hs));
+      b.setAttribute("aria-label",key+" • Treino "+st+(food?", alimentação registrada":""));
       b.onclick = () => {
         selecionado = key;
         render();
       };
       grid.append(b);
     }
-    media.append(
-      grid,
-      el(
-        "p",
-        dias +
-          " dia(s) com registros. Verde indica conclusão. Vermelho indica treino parcial ou em andamento. Azul indica sessões completas e parciais no mesmo dia. Âmbar indica dados antigos insuficientes.",
-      ),
-    );
+    media.append(grid,el("p","T · Treino concluído　 P · Parcial ou pendente　 A · Alimentação registrada"));
     const hs = porData.get(selecionado)||[];
     media.append(el("h3", selecionado.split("-").reverse().join("/")));
+    const consumo=itens82(selecionado);
+    media.append(el("h3","Alimentação"));
+    if(consumo.length)resumo82(media,consumo,livro.dias[selecionado].meta);else media.append(el("p","Sem registro alimentar."));
+    if(selecionado<=hoje82())media.append(botao("Abrir diário deste dia",()=>{data82=selecionado;aba("diario")}));
+    media.append(el("h3","Treino"));
     botoesHistorico(media, selecionado, render);
     if (!hs.length)
       media.append(
@@ -305,9 +301,9 @@ function abrirCalendario() {
       for (const h of antigos)
         media.append(el("p", [h.data, D.ex[h.k]?.[0], h.sessao].filter(Boolean).join(" · ")));
     }
+    painelHistorico(media,render);
   }
   render();
-  $("modal").showModal();
 }
 
 function pacote(){
@@ -316,15 +312,19 @@ function pacote(){
 function conferir(txt,existentes=historico){
  const obj=JSON.parse(txt);
  if(obj?.formato!=='ritmo-historico-1'||!Array.isArray(obj.historico)||!obj.historico.length)throw Error();
+ return validarHistorico(obj.historico,existentes);
+}
+function validarHistorico(lista,existentes=[]){
+ if(!Array.isArray(lista))throw Error('Histórico');
  const ids=new Set(existentes.map(h=>h.id)),novos=[];
- for(const h of obj.historico){
+ for(const h of lista){
   if(!h||typeof h.id!=='string'||!h.id||h.id.length>500||
    typeof h.k!=='string'||(h.k==='cardio'&&h.registros?.length)||!(h.k==='cardio'||Object.prototype.hasOwnProperty.call(D.ex,h.k))||
    typeof h.sessao!=='string'||typeof h.feito!=='boolean'||!['string','number'].includes(typeof h.dia)||
    typeof h.dataISO!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(h.dataISO)||new Date(h.dataISO).toISOString().slice(0,10)!==h.dataISO||
    !Array.isArray(h.registros??[])||(h.registros||[]).some(r=>!r||!Number.isFinite(r.carga)||r.carga<0||r.carga>1000||!Number.isInteger(r.reps)||r.reps<1||r.reps>600||!['Leve','Moderada','Alta'].includes(r.esforco)))throw Error();
   const clean={};
-  for(const key of ['id','k','sessao','dia','data','dataISO','descricao','series','feito','arquivado','totalPrevisto','totalConcluido','cardioPrevisto','cardioConcluido','sessaoCompleta']){
+  for(const key of ['id','k','foco','sessao','dia','data','dataISO','descricao','series','feito','arquivado','totalPrevisto','totalConcluido','cardioPrevisto','cardioConcluido','sessaoCompleta']){
    const v=h[key]; if(v===undefined)continue;
    if(!['string','number','boolean'].includes(typeof v)||String(v).length>500||/[<>]/.test(String(v)))throw Error();
    if(['arquivado','cardioPrevisto','cardioConcluido','sessaoCompleta'].includes(key)&&typeof v!=='boolean')throw Error();
@@ -348,7 +348,7 @@ function painelHistorico(media,render){
  media.append(panel);
  const completo=document.createElement("div");
  completo.className="painel";
- completo.innerHTML="<strong>Backup completo</strong><p>Inclui perfil, adaptações, preferências, histórico, trocas e posição do treino. Guarde em local privado. A triagem deve ser refeita. Para importar, abra Editar perfil.</p>";
+ completo.innerHTML="<strong>Backup completo</strong><p>Inclui diário alimentar, perfil, adaptações, preferências, histórico, trocas e posição do treino. Guarde em local privado. A triagem deve ser refeita. Para importar, abra Editar perfil.</p>";
  completo.append(botao("Exportar backup completo",exportarTudo));panel.append(completo);
  const g=$('grafico'), keys=[...new Set(historico.filter(h=>h.registros?.length&&dataHistorico(h)).map(h=>h.k))].filter(k=>D.ex[k]);
  if(!keys.length)g.textContent='Use “Registrar execução” em um exercício para acompanhar a maior carga de cada dia.';
@@ -388,4 +388,5 @@ function painelHistorico(media,render){
   render();$('grafico').parentElement.open=true;$('msgDados').textContent=novos.length+' registros importados'+(salvo?'.':' apenas nesta sessão.');
  };
 }
+
 

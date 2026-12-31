@@ -11,9 +11,9 @@ function aplicarPreferencias(p={}){
  $('deficit').checked=p.deficit===true;
 }
 function dadosCompletos(){
-  return {
+  return {livro,
     campos:Object.fromEntries(campos.map(k=>[k,val(k)])),
-    historico,ciclo,ciclos,rotacao,preferencias:preferenciasAtuais(),trocas,
+    extras,favoritos:[...favoritos],evitados:[...evitados],historico,ciclo,ciclos,rotacao,preferencias:preferenciasAtuais(),trocas,
     caminhadas:[...caminhadas],filtros:restricoes(),posLiquido,escuro:document.body.classList.contains('theme-dark')
   };
 }
@@ -35,19 +35,15 @@ function validarCompleto(texto){
    if($(campo).tagName==='SELECT'&&campo!=='div'&&![...$(campo).options].some(op=>op.value===c[campo]))throw Error('Opção');
  }
  const entre=(v,a,b)=>Number(v)>=a&&Number(v)<=b;
- const h=+c.altura.replace(',','.'),peso=+c.peso.replace(',','.');
+ medidas(c,()=>{throw Error('Valores')});
  const divValida=c.div==='0'||(/^[2-6]$/.test(c.div)&&+c.div<=+c.dias)||Object.prototype.hasOwnProperty.call(rotinas,c.div)&&rotinas[c.div][1].includes(+c.dias);
- if(!divValida||![c.altura,c.peso].every(x=>/^\d+([.,]\d{1,6})?$/.test(x))||!entre(peso,35,250)||!(entre(h,1.2,2.3)||entre(h,120,230))||
- !/^\d+$/.test(c.idade)||!entre(c.idade,14,90)||!/^\d+$/.test(c.tempo)||!entre(c.tempo,30,120))throw Error('Valores');
+ if(!divValida)throw Error("Divisão");
  const objeto=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
  const lista=(itens,dominio)=>Array.isArray(itens)&&new Set(itens).size===itens.length&&itens.every(v=>dominio.includes(v));
  const idValido=x=>typeof x==="string"&&/^[a-z0-9-]{1,80}$/i.test(x);
  const dias=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
  const perfilLimpo=Object.fromEntries(campos.map(k=>[k,c[k]]));
- const cm=h>3?h:Math.round(h*1e8)/1e6;
- const imc=peso*10000/(cm*cm);
- if(+c.obj===1&&(+c.idade<18||imc<18.5))throw Error("Objetivo");
- const tipo=c.div!=="0"?c.div:String(+c.nivel===1?(+c.dias>=4?4:2):+c.dias);
+ const tipo=divisaoPerfil(c);
  const quantidade=rotinas[tipo]?+c.dias:modelosLetra[tipo].length;
  const ordem=lerRotacao(d.rotacao);
  if(!objeto(d.rotacao)||!Number.isInteger(ordem.indice)||ordem.divisao!==tipo+'/'+c.dias||ordem.inicio>=quantidade)throw Error("Rotação");
@@ -63,7 +59,7 @@ function validarCompleto(texto){
  if(!objeto(p)||!lista(p.movimentos,opcoesMovimento)||!lista(d.filtros,opcoes)||
    !['livre','vegetariana','vegana'].includes(p.tipo)||
    !['arroz','macarrao','mandioca','batata'].includes(p.base)||
-   !['frango','carne','peixe','soja','tofu'].includes(p.proteina)||
+   !['frango','carne','peixe','firme','soja','tofu', ''].includes(p.proteina)||
    [p.deficit,d.escuro,d.posLiquido].some(v=>typeof v!=='boolean'))throw Error('Preferências');
  const preferencias={movimentos:p.movimentos,tipo:p.tipo,base:p.base,proteina:p.proteina,deficit:p.deficit};
  const existe=k=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(D.ex,k);
@@ -79,16 +75,26 @@ function validarCompleto(texto){
  }
  if(!Array.isArray(d.caminhadas)||d.caminhadas.some(x=>!codigo(x)))throw Error('Caminhadas');
  for(const [chave,edicoes] of Object.entries(d.trocas)){
-   if(!Array.isArray(edicoes)||edicoes.length!==codigo(chave)||
-     edicoes.some(x=>!Array.isArray(x)||x.length!==3||!existe(x[0])||
-       !Number.isInteger(x[1])||!entre(x[1],1,8)||!Number.isInteger(x[2])||!entre(x[2],0,360))||
-     new Set(edicoes.map(x=>x[0])).size!==edicoes.length)throw Error('Trocas');
+   if(!Array.isArray(edicoes)||edicoes.length!==codigo(chave))throw Error('Trocas');
+   const base=JSON.parse(chave)[3];
+   const ids=edicoes.map((v,i)=>{
+     if(v===null)return base[i];
+     if(existe(v))return v;
+     if(Array.isArray(v)&&v.length===3&&existe(v[0])&&
+       Number.isInteger(v[1])&&entre(v[1],1,8)&&Number.isInteger(v[2])&&entre(v[2],0,360))return v[0];
+     throw Error('Trocas');
+   });
+   if(new Set(ids).size!==ids.length)throw Error('Trocas');
+   // Não interpretar uma troca automática antiga como confirmação de mudança de foco.
+   d.trocas[chave]=ids.map((id,i)=>id===base[i]?null:edicoes[i]);
  }
- const limpo=d.historico.length?conferir(JSON.stringify({formato:'ritmo-historico-1',historico:d.historico}),[]):[];
- if(limpo.some(h=>h.arquivado===false&&(!dias.includes(h.dia)||!h.id.startsWith((d.ciclos[h.dia]||d.ciclo)+'|'+h.dia+'|'+h.k+'|')&&h.id!==(d.ciclos[h.dia]||d.ciclo)+'|'+h.dia+'|cardio')))throw Error("Identidade");
+ const limpo=validarHistorico(d.historico);
+ if(limpo.some(h=>h.arquivado===false&&(!dias.includes(h.dia)||!h.id.startsWith((d.ciclos[h.dia]||d.ciclo)+'|'+h.dia+'|'+h.k+'|')&&!(h.k==='cardio'&&h.id===(d.ciclos[h.dia]||d.ciclo)+'|'+h.dia+'|cardio'))))throw Error("Identidade");
  if(limpo.length!==d.historico.length||limpo.some(h=>h.totalConcluido>h.totalPrevisto))throw Error('Histórico');
  const {divisao,indice,inicio,concluidos}=ordem;
- return {campos:perfilLimpo,historico:limpo,ciclo:d.ciclo,ciclos:d.ciclos,rotacao:{divisao,indice,inicio,concluidos},
+ const favoritos=d.favoritos??[],evitados=d.evitados??[];
+ if(!lista(favoritos,Object.keys(D.ex))||!lista(evitados,Object.keys(D.ex))||favoritos.some(k=>evitados.includes(k)))throw Error("Preferências de exercícios");
+ return {livro:validar82(d.livro),extras:lerExtras(d.extras),favoritos,evitados,campos:perfilLimpo,historico:limpo,ciclo:d.ciclo,ciclos:d.ciclos,rotacao:{divisao,indice,inicio,concluidos},
    preferencias,trocas:d.trocas,caminhadas:d.caminhadas,filtros:d.filtros,posLiquido:d.posLiquido,escuro:d.escuro};
 }
 $('restaurarTudo').onclick=()=>$('arquivoTudo').click();
@@ -109,3 +115,4 @@ $('arquivoTudo').onchange=async e=>{
  if(!confirm("Restaurar "+d.historico.length+" registros, "+Object.keys(d.trocas).length+" sessões com trocas e perfil de "+d.campos.dias+" dias por semana? Isso substituirá os dados locais e reabrirá a página."))return;
  if(gravarEstado(d))location.reload();
 };
+

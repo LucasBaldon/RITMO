@@ -174,3 +174,64 @@ header{max-width:960px;gap:8px}header .brand{margin-right:auto}
   #rotinaPerfil,#atividade{font-size:16px}
   .banner{font-size:12px;line-height:1.45}
 }
+#estadoCopia{display:block;margin-bottom:6px}
+.preferir{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0 10px}
+.preferir button,#semana button,.retomar{font-size:.82rem;padding:8px 11px;white-space:normal;overflow-wrap:anywhere}
+.preferir button[aria-pressed=true]{background:#146254;color:white}
+#semana,#trocasMenu,#versaoNova{margin:12px auto;max-width:100%;overflow-wrap:anywhere}
+#semana select,#trocasMenu select{width:100%;min-width:0;max-width:100%}
+.linhaGrafico{padding:6px 0;font-size:.88rem}
+.linhaGrafico meter{display:block;width:100%;height:15px;accent-color:#16896f}
+#trocasMenu button,.retomar,#semana button{margin:4px 5px 4px 0}
+@media print{#versaoNova,#instalacao{display:none!important}}
+#modal .aula{padding:0;background:transparent;border:0;box-shadow:none}
+.palco{position:relative;overflow:hidden;border-radius:18px;background:#090a0d}
+.palco video{display:block;width:100%;height:min(47vh,430px);object-fit:contain;background:#090a0d}
+.palco .selo{position:absolute;top:10px;left:10px;border-radius:9px;background:#182544ed;color:#fff;padding:6px 10px;font-weight:700;letter-spacing:.08em;font-size:10px;pointer-events:none}
+.player{display:grid;grid-template-columns:auto minmax(0,1fr) 86px;gap:12px;align-items:center;padding:12px 0 0}
+.player button,.player select{min-height:44px;margin:0;font-size:14px}
+.player select{grid-column:3;grid-row:1;padding:6px 9px;width:100%}
+.player input{grid-column:2;grid-row:1;margin:0;padding:0;min-width:0;width:100%;height:36px;accent-color:#647cea;cursor:pointer}
+.player .play{min-width:110px;background:#3547ae;color:white}
+#modal .aula p{border-left:3px solid #6686ef;padding:3px 12px;font-size:14px;line-height:1.55;color:inherit}
+#modal .aula p+p{border-color:#df9942}
+#modal .aula .pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#modal .aula img{width:100%;height:auto;object-fit:contain}
+@media(max-width:460px){.player{grid-template-columns:1fr 95px;gap:4px 10px}.player input{grid-row:2;grid-column:1/-1}.player select{grid-column:2}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+#modal #nome{padding-right:39px;overflow-wrap:anywhere}
+#modal .fecharAula{position:absolute;top:9px;right:10px;line-height:1;width:38px;height:38px;padding:0;font-size:23px;border-radius:50%}
+#modal .palco video{height:auto;width:100%;aspect-ratio:1/1;max-height:48vh}
+#modal .selo{font-size:9px;padding:5px 7px;top:6px;left:6px}
+#modal .player input[type=range]{accent-color:#5063db}
+#modal .player input[type=range]::-webkit-slider-thumb{cursor:grab}
+#lista .sessao-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#lista .sessao-tools button{flex:1 1 135px;white-space:normal}
+#lista #sessaoStatus{flex-basis:100%}
+#lista #sessaoStatus:empty{display:none}
+#trocasMenu select{margin-block:4px}
+#trocasMenu .trocaResumo{display:block;color:inherit;line-height:1.45;margin:7px 0}
+@media(max-width:400px){#trocasMenu{padding:12px}#modal .aula p{font-size:13px}}
+#hoje81{border:1px solid var(--line);border-radius:20px;overflow:hidden;margin:12px 0;font-size:14px}
+.capa81{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;background:linear-gradient(112deg,#152440,#283f82);color:white;padding:22px}
+.capa81 small{font:bold 11px Arial;letter-spacing:1.6px;color:#c4d8ff}
+.capa81 strong{display:block;font-size:clamp(19px,3vw,29px);margin:6px 0}
+.capa81>div+div{border-left:1px solid #ffffff42;padding-left:18px}
+.trilho81{background:#ffffff30;border-radius:6px;margin:10px 0;overflow:hidden}
+#marco{height:7px;background:#a0f4cd}
+#hoje81 button,.nota button{width:auto;min-height:36px;padding:7px 12px;font-size:13px;border-radius:10px}
+#hoje81 .capa81 button{color:#102a36;background:#a0f4cd;border:0}
+#hoje81 button:disabled,.nota button:disabled{opacity:.5}
+.barra81,#dias81,.nota div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.barra81 b{margin-right:auto}
+#hoje81>div:not(.capa81),#hoje81 details{padding:12px 16px}
+#hoje81 details,.nota{border-top:1px solid var(--line)}
+#hoje81 summary,.nota summary{cursor:pointer;font-weight:600}
+.nota{padding:10px 0;font-size:14px}
+.nota textarea{width:100%;padding:10px;background:transparent;color:inherit;font:inherit;border-radius:10px;border:1px solid var(--line)}
+#hoje81 label,.nota label{display:block;margin:10px 0}
+#autoTema{width:18px;min-height:16px;vertical-align:middle}
+#itens81{max-height:255px;overflow:auto}
+#itens81 button{display:block;margin:5px 0;text-align:left}
+@media(max-width:530px){.capa81{padding:14px;gap:9px;grid-template-columns:1.3fr 1fr}.capa81>div+div{padding-left:10px}#hoje81 .capa81 button{padding:6px 8px}#res81{font-size:12px}.barra81 b{width:100%}}
+@media print{#hoje81,.nota{display:none!important}}

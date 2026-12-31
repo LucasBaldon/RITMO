@@ -19,7 +19,9 @@ $("diaMacro").onchange=()=>{
   alimentacao();
 };
 function estimarDia(basal, sessao) {
-  const rotina = basal * Number(val("atividade"));
+  // IDs antigos mantidos para importar perfis já salvos.
+  const fator={"1.4":1.20,"1.55":1.35,"1.75":1.50,"2.1":1.70}[val("atividade")];
+  const rotina = basal * fator;
   const minutos = descanso ? 0 : sessao.tempo / 60 + sessao.cardio;
   const adicional = descanso ? 0 : Math.max(0, sessao.kcal - (rotina * minutos) / 1440);
   return { rotina, adicional, dia: rotina + adicional };
@@ -65,6 +67,8 @@ const energiaMenu = m => m[3] ?? (4*(m[0]+m[1])+9*m[2]);
 const tetos={firme:150,lentilha:140,azeite:15,arroz:220,macarrao:220,mandioca:200,batata:220,frango:180,carne:160,peixe:180,soja:180,tofu:180,feijao:150,brocolis:120,cenoura:100,banana:150,aveia:65,iogurte:200,pao:90,ovo:100,amendoim:30,whey:35,leite:250,milho:180,abacate:130,castanha:30,uva:40};
 function opcoesMenu(){
   const evitar=new Set(restricoes());
+  if(evitar.has("amendoim"))evitar.add("castanha");
+  if(evitar.has("soja"))["tofu","firme","pao","whey"].forEach(k=>evitar.add(k));
   if(evitar.has('gluten'))['pao','aveia','macarrao'].forEach(x=>evitar.add(x));
   if(val('dietaTipo')!=='livre')['frango','carne','peixe'].forEach(x=>evitar.add(x));
   if(val('dietaTipo')==='vegana')['leite','ovo','whey'].forEach(x=>evitar.add(x));
@@ -77,25 +81,26 @@ function opcoesMenu(){
     return val(id);
   }
   const base=escolher('basePrato',['arroz','macarrao','mandioca','batata']);
-  const proteina=escolher('fonte',['frango','carne','peixe','soja','tofu']);
+  const proteina=escolher('fonte',['frango','carne','peixe','firme','soja','tofu']);
   return {base,proteina,evitar};
 }
 function montarMenu(meta, extra, energia=energiaMenu(meta)) {
   const {base,proteina,evitar}=opcoesMenu();
+  if(!proteina)return {pos:[],pratos:[],total:[0,0,0,0,0],indisponivel:true};
 
   const alvo=extra===null?0:Math.min(energia*.24,Math.max(energia*.10,extra));
   const permitido=k=>!evitar.has(k);
   const proteinaLeve=permitido('ovo')?'ovo':'tofu';
   const cafe=permitido('aveia')?'aveia':'milho';
   const lanche=permitido('pao')?'pao':'mandioca';
-  const gordura=permitido('amendoim')?'amendoim':'castanha';
+  const gordura=permitido('amendoim')?'amendoim':permitido('castanha')?'castanha':'abacate';
   const pos=[];
   if(alvo){
     const receita=posLiquido
       ?[['banana',110],['leite',160],['whey',22],[permitido('aveia')?'aveia':'uva',24],['abacate',40]]
       :[[base,140],[proteina,90]];
     // Sem derivados, a bebida ganha uma fonte vegetal em lugar de parte da fruta.
-    if(posLiquido && !permitido('whey') && (proteina==='tofu'||proteina==='soja')){
+    if(posLiquido && !permitido('whey') && (['tofu','soja','firme'].includes(proteina))){
       receita[2]=['tofu',120];
       receita[3][1]=12;
     }
@@ -111,7 +116,7 @@ function montarMenu(meta, extra, energia=energiaMenu(meta)) {
     ['Lanche',[[lanche,65],[gordura,18],[proteinaLeve,50],['banana',85]]],
     ['Jantar',[[base,125],[proteina,95],['feijao',95],['cenoura',75],['azeite',8]]]
   ];
-  const vegetal=proteina==='soja'||proteina==='tofu';
+  const vegetal=['soja','tofu','firme'].includes(proteina);
   if(energia>2600||vegetal)
     pratos.splice(1,0,['Lanche da manhã',[['milho',90],[vegetal?'firme':proteina,70],['azeite',6],['cenoura',65]]]);
   if(energia>=3200)
@@ -128,6 +133,7 @@ function montarMenu(meta, extra, energia=energiaMenu(meta)) {
   if(total[0]<meta[0]*.95 && vegetal){
     for(const [nome,itens] of pratos){
       if(nome==='Almoço'||nome==='Jantar'){
+        if(proteina==='firme')continue;
         if(proteina==='tofu')itens.push(['soja',55]);
         else {
           itens.find(item=>item[0]==='feijao')[0]='lentilha';
@@ -152,14 +158,23 @@ function montarMenu(meta, extra, energia=energiaMenu(meta)) {
     else {
       const lancheDia=pratos.find(([nome])=>nome==='Lanche')[1];
       if(total[0]<meta[0]*.95||vegetal)lancheDia.push([vegetal?'firme':proteina,65]);
-      if(energia>=3200){manha[1].push(['mandioca',90]);pratos[0][1].push([gordura,15]);}
+      if(energia>=3200){manha[1].push(['mandioca',90]);if(gordura!=="abacate")pratos[0][1].push([gordura,15]);}
       if(total[2]<meta[2]*.95)lancheDia.push(['azeite',5]);
-      if(energia<3200&&energia>2300)pratos.push(['Ceia',[['banana',100],['castanha',15],['uva',18]]]);
+      if(energia<3200&&energia>2300)pratos.push(['Ceia',[['banana',100],[gordura,15],['uva',18]]]);
     }
     total=ajustar();
   }
   if(meta.some((g,i)=>Math.abs(total[i]-g)>g*.085)||Math.abs(total[3]-energia)>24){
     total=ajustarPorcoes(pratos,pos,alvoDia,.065);
+  }
+  // Reequilibre pratos de baixa densidade sem exceder os limites de massa.
+  if(total[3]<energia-25){
+    const copia=JSON.parse(JSON.stringify(pratos));
+    const lanche=copia.find(([nome])=>nome==="Jantar")[1];
+    if(!lanche.some(([k])=>k==="arroz"))lanche.push(["arroz",90]);
+    const novo=ajustarPorcoes(copia,pos,alvoDia,.05);
+    if(Math.abs(novo[3]-energia)<Math.abs(total[3]-energia)
+       && meta.every((g,i)=>Math.abs(novo[i]-g)<=g*.10))return {pos,pratos:copia,total:novo};
   }
   return {pos,pratos,total};
 }
@@ -168,12 +183,14 @@ function montarMenu(meta, extra, energia=energiaMenu(meta)) {
 // é independente dos três macros. O pós já está fixado no saldo inicial.
 function ajustarPorcoes(pratos,pos,alvo,pesoFibra=.12){
   // Referência de fibras usada como preferência leve, sem limite clínico.
+  pesoFibra=Math.max(pesoFibra,.33);
   const referenciaFibra=alvo[3]*.014;
   const escala=[1.05/alvo[0],1.06/alvo[1],1/alvo[2],8/alvo[3],pesoFibra/referenciaFibra];
   const saldo=somaMenu(pos).map((v,i)=>(v-(alvo[i]??referenciaFibra))*escala[i]);
-  const minimo=k=>Math.ceil(tetos[k]*(['frango','peixe','carne'].includes(k) ? .16 : .21));
+  const minimoBase=k=>Math.ceil(tetos[k]*(['frango','peixe','carne'].includes(k) ? .16 : .21));
   const vars=[];
-  for(const [,itens] of pratos){
+  for(const [nome,itens] of pratos){
+    const minimo=k=>["Almoço","Jantar"].includes(nome)&&["frango","carne","peixe","tofu","soja","firme"].includes(k)?80:minimoBase(k);
     const grupo={massa:0};
     let reserva=itens.reduce((s,[k])=>s+minimo(k),0);
     for(const item of itens){
@@ -234,8 +251,22 @@ function ajustarPorcoes(pratos,pos,alvo,pesoFibra=.12){
   return somaMenu([...pos,...pratos.flatMap(p=>p[1])]);
 }
 
-function mostrarMenu(meta, extra, energia) {
-  const {pos,pratos,total}=montarMenu(meta,extra,energia);
+function mostrarMenu(meta, extra, energia, menu=null, cabecalho=$("nutri").innerHTML) {
+  const op=opcoesMenu();
+  if(!op.proteina){
+    $("dieta").textContent="Não há fonte principal compatível nesta seleção. Para planejar refeições sem soja e sem carnes, consulte um nutricionista.";
+    return;
+  }
+  const {pos,pratos,total}=menu||montarMenu(meta,extra,energia);
+  if([...pos,...pratos.flatMap(x=>x[1])].some(([k])=>op.evitar.has(k))){
+    $("dieta").textContent="Cardápio oculto por incompatibilidade com seus filtros.";return;
+  }
+  const restaurar=proximo=>{
+    $("nutri").innerHTML=cabecalho;
+    mostrarMenu(meta,extra,energia,proximo,cabecalho);
+    $("trocasMenu").open=true;
+    $("trocasMenu").scrollIntoView({block:"nearest"});
+  };
   const resumo = (m) =>
     '<small class="conta">' +
     numero(energiaMenu(m)) +
@@ -276,6 +307,7 @@ function mostrarMenu(meta, extra, energia) {
     "</b>" +
     resumo(total) +
     '</div><p class="muted">Valores aproximados. Marcas, preparo e arredondamento alteram os totais. Confira os ingredientes e rótulos. Para adaptar porções, alergias ou restrições, procure um nutricionista.</p>';
+  ferramentasMenu({pos,pratos,total},meta,energia,restaurar);
   const metas=[energia,...meta],obtidos=[total[3],...total.slice(0,3)];
   const nomes=['Energia','Proteínas','Carboidratos','Gorduras'];
   let alerta=false;
@@ -415,7 +447,10 @@ function painelMacros(dia, peso, o) {
   };
 }
 
+let metasPlano=null;
 function alimentacao() {
+  metasPlano=null;
+  opcoesMenu();
   $("diaLabel").hidden = !perfil;
   $("diaMacro").innerHTML = perfil
     ? agenda
@@ -468,10 +503,11 @@ function alimentacao() {
         : "A sessão acrescenta ≈ " +
           numero(adicional) +
           " kcal após descontar a atividade habitual desse período.") +
-      " O gasto diário é uma estimativa, sem meta de consumo.</p>";
+      " O gasto é aproximado. A rotina exclui o treino. O cardápio usa manutenção se a simulação de redução estiver desativada.</p>";
   else
     html +=
       "<p>Na adolescência, o crescimento altera as necessidades de energia. Para avaliar o IMC e planejar a alimentação, procure acompanhamento profissional.</p>";
+  if(val("dietaTipo")==="vegana")html+="<p><b>Vitamina B12</b> · O cardápio não calcula B12. Planeje uma fonte confiável, como alimentos fortificados ou suplementação orientada por nutricionista.</p>";
   const podeReduzir=adulto&&idade<60&&imc>=25&&+val("obj")===1&&!positivo()&&dia*.9>=1600&&dia<=4500;
   $("deficitBox").hidden=!podeReduzir;
   if(!podeReduzir&&$("deficit").checked){
@@ -500,14 +536,15 @@ function alimentacao() {
   }
   html += "<h3>Macronutrientes do dia</h3>";
   const planoDia = ref ? painelMacros(alvoDia, peso, o) : referenciaMacros(perfil, alvoDia);
-  html+="<p><b>"+(!adulto||dia<1600||dia>4500?"Cardápio ilustrativo":reduzir?"Simulação com redução de 10%":"Cardápio de manutenção")+" · ≈ "+numero(planoDia.energia)+" kcal</b></p>";
-  if(!descanso&&adulto&&dia>=1600&&dia<=4500)
+  if(adulto)metasPlano=[planoDia.energia,...planoDia.meta,planoDia.energia*.014].map(Math.round);
+  html+="<p><b>"+(!adulto?"Cardápio ilustrativo":reduzir?"Simulação com redução de 10%":"Cardápio de manutenção")+" · ≈ "+numero(planoDia.energia)+" kcal</b></p>";
+  if(!descanso&&adulto)
     html+='<p class="muted">O cálculo do dia já considera o aquecimento. '+(ref?'A proteína segue o peso e o objetivo. Carboidratos e gorduras acompanham a energia estimada.':'As proporções usam a energia estimada do dia.')+'</p>';
   // Água total (alimentos + bebidas). O gasto de manutenção já inclui a rotina
   // e o adicional da sessão. Não somar o treino ou o pós-treino novamente.
   // Referências: Manual MSD, Overview of Nutrition; EFSA, DRVs for water (2010).
   
-  const geral = !adulto || dia < 1600 || dia > 4500;
+  const geral = !adulto;
   const litros = geral ? (sexo === "F" ? 2 : 2.5)
     : dia / 1000;
   const agua = '<p id="aguaDia" style="border:1px solid var(--line);border-radius:13px;padding:12px 14px;margin:12px 0;line-height:1.5">' +
@@ -521,3 +558,4 @@ function alimentacao() {
 }
 const restricoes=()=>Array.from($('filtros').querySelectorAll('input:checked'),e=>e.value);
 $('filtros').onchange=()=>{alimentacao();salvarLocal()};
+

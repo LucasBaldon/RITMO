@@ -38,27 +38,40 @@ function listarSeries(destino,h,atualizar){
       const f=camposSerie(r);
       row.textContent="";row.append(f.box,botao('Salvar série',()=>{
         const valores=f.ler();if(!valores)return;
-        h.registros[i]={...r,...valores};salvarLocal();atualizar();
+        h.registros[i]={...r,...valores};salvarLocal();atualizar();atualizarSemana();
       }),botao('Cancelar',atualizar));
     }),botao('Apagar',()=>{
       if(!confirm('Apagar a série '+(i+1)+' de '+D.ex[h.k][0]+'?'))return;
       h.registros.splice(i,1);
+      if(!h.arquivado&&h.feito&&h.registros.length<h.series){
+        h.feito=false;sincronizarMarcas();
+        document.querySelectorAll("#lista .exercicio").forEach(row=>{
+          const idx=Number(row.dataset.pos);
+          row.querySelector(".item input").checked=feitos.has(atual+"-"+idx);
+        });
+        progresso();
+      }
       if(!h.registros.length&&!h.feito&&!h.arquivado){historico=historico.filter(x=>x!==h);porId.delete(h.id)}
-      salvarLocal();atualizar();
+      salvarLocal();atualizar();atualizarSemana();
     }));
     row.querySelectorAll("button").forEach(b=>b.setAttribute("aria-label",b.textContent+" série "+(i+1)+" de "+D.ex[h.k][0]));
     destino.append(row);
   });
 }
+// Temporários e restritos à sessão. Nunca vão para o backup.
+const rascunhos=new Map();
 function registroDeSeries(linha,s,i){
   const [k,q,faixa,pausa]=s.itens[i],id=chaveRegistro(s,i);
   const box=document.createElement('details');box.className='anotar';
   box.innerHTML='<summary>Registrar execução</summary>';
   const a=ultimas.get(k);
-  const f=camposSerie({carga:a?.carga??0,reps:parseInt(faixa)||10,esforco:'Moderada'});
-  const entrada=f.box.querySelector("input");
-  let editando=false;
-  entrada.addEventListener("input",()=>editando=true);
+  const f=camposSerie(rascunhos.get(id)??{carga:a?.carga??0,reps:parseInt(faixa)||10,esforco:'Moderada'});
+  const [entrada,reps,esforco]=f.box.querySelectorAll('input,select');
+  let editando=rascunhos.has(id);
+  f.box.addEventListener('input',()=>{
+    editando=true;
+    rascunhos.set(id,{carga:entrada.value,reps:reps.value,esforco:esforco.value});
+  });
   const lista=document.createElement('div'),msg=document.createElement('p');
   msg.setAttribute('role','status');
   function render(){
@@ -78,13 +91,17 @@ function registroDeSeries(linha,s,i){
     const r=f.ler();if(!r||!diaVigente(s))return;
     let h=porId.get(id);
     if(!h){
-      h={id,k,dia:s.dia,sessao:s.nome,series:q,dataISO:chaveData(new Date()),data:new Date().toLocaleString('pt-BR'),feito:false,arquivado:false};
+      h={id,k,foco:s.itens[i][4],dia:s.dia,sessao:s.nome,series:q,dataISO:chaveData(new Date()),data:new Date().toLocaleString('pt-BR'),feito:false,arquivado:false};
       historico.push(h);
     }
     r.instante=Date.now();
     if(!h.registros)h.registros=[];
-    h.registros.push(r);editando=false;
-    porId.set(id,h);ultimas.set(k,r);salvarLocal();render();
+    h.registros.push(r);rascunhos.delete(id);editando=false;
+    porId.set(id,h);ultimas.set(k,r);
+    if(h.registros.length>=q&&!linha.firstChild.checked){
+      linha.firstChild.checked=true;linha.firstChild.dispatchEvent(new Event("change"));
+    }
+    salvarLocal();render();atualizarSemana();
   }));
   box.append(f.box,msg,lista);
   if(q>1)box.append(botao('Descansar '+pausa+' s',()=>iniciarPausa(pausa)));
@@ -150,3 +167,4 @@ function montarFoco(){
   }
   linhas[0].before(nav);exibir();
 }
+

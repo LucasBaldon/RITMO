@@ -48,16 +48,27 @@ function diaVigente(s){
   }
   return false;
 }
+function salvarTroca(dia){
+  // null indica que vale o exercício original. O volume pertence ao plano atual.
+  const ids=dia.itens.map(([id],i)=>id===dia.base[i][0]?null:id);
+  if(ids.some(Boolean))trocas[dia.codigo]=ids;
+  else delete trocas[dia.codigo];
+}
 function instantaneo(){
-  return {agenda,plano,atual,consulta,descanso,indiceFoco,feitos:new Set(feitos),
+  return {trocas:{...trocas},agenda,plano,atual,consulta,descanso,indiceFoco,feitos:new Set(feitos),
     rotacao:{...rotacao},ciclos:{...ciclos},historico:historico.map(h=>h.arquivado?h:{...h})};
 }
 function restaurarSessao(estado){
-  ({agenda,plano,atual,consulta,descanso,indiceFoco,feitos,rotacao,ciclos,historico}=estado);
+  ({trocas,agenda,plano,atual,consulta,descanso,indiceFoco,feitos,rotacao,ciclos,historico}=estado);
   mostrar();
   $("sessaoStatus").textContent="Sessão mantida em aberto. Verifique o aviso de armazenamento.";
 }
+function estadoGravacao(texto){
+  $("localstatus").textContent=texto;
+  $("estadoCopia").textContent=texto;
+}
 function alertaLocal(texto){
+  estadoGravacao("Gravação suspensa. Confira o aviso antes de sair.");
   const aviso=$("conflito");
   aviso.hidden=false;aviso.textContent=texto+" ";
   if(perfil&&$("form").hidden)aviso.append(botao("Exportar esta sessão",exportarTudo));
@@ -84,17 +95,20 @@ function removerCopia(){
 }
 function gravarEstado(estado){
   if(!conferirVersao())return false;
-  if(baseLocal&&!dados&&!versao&&!confirm("Substituir uma cópia antiga que não pôde ser carregada?"))return false;
+  if(baseLocal&&!dados&&!versao&&!confirm("Substituir uma cópia antiga que não pôde ser carregada?"))return alertaLocal("Substituição cancelada.");
   try{
     const json=JSON.stringify({...estado,versao:versao+1});
     localStorage.setItem(CHAVE,json);
     baseLocal=json;versao++;
     $("conflito").hidden=true;
-    $("localstatus").textContent="Salvo neste navegador.";
+    estadoGravacao("Salvo neste navegador.");
     return true;
   }catch{return alertaLocal("Não foi possível salvar. A cópia anterior foi mantida. Exporte as alterações antes de sair.")}
 }
 function salvarLocal(){
-  if(restaurando||!$("form").hidden||!$("guardar").checked)return;
+  if(restaurando||!$("form").hidden)return;
+  if(!$("guardar").checked){estadoGravacao("Somente nesta aba. Exporte antes de sair.");return}
+  estadoGravacao("Salvando…");
   return gravarEstado(dadosCompletos());
 }
+

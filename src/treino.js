@@ -35,7 +35,7 @@ function minutosIniciais(t,n,o,cardio) {
 }
 let caminhadas=new Set();
 function sobraCaminhada(s){
-  return !restrito()&&!temFiltro()&&!apoioPontual()&&!positivo()&&!valLeve()&&s.contexto[2]===120 ? Math.max(0,7200-s.tempo-Math.round(60*s.cardioInfo.minutos)):0;
+  return !restrito()&&!temFiltro()&&!apoioPontual()&&!positivo()&&!valLeve() ? Math.max(0,s.contexto[2]*60-s.tempo-Math.round(60*s.cardioInfo.minutos)):0;
 }
 function aplicarCaminhada(s){
   const livre=sobraCaminhada(s);
@@ -47,13 +47,13 @@ function detalheCardio(s){
 }
 function controleCaminhada(s){
  const sobra=sobraCaminhada(s);
- if(!sobra)return;
+ if(sobra<180 && !s.extra)return;
  const box=document.createElement("div");
  box.className="painel";
  box.innerHTML='<strong>Caminhada leve opcional</strong><p></p><button type="button" id="andar"></button><small style="display:block;margin-top:9px"></small>';
  document.querySelector(".tempoPlano").after(box);
  const btn=$("andar");
- box.querySelector("p").textContent=(s.extra?"Incluída no total de 2 h":"Para completar 2 h")+" · "+relogio(sobra)+" ao final, em terreno plano. Escolha só se estiver confortável com esse tempo adicional.";
+ box.querySelector("p").textContent=(s.extra?"Incluída no total de ":"Para completar ")+s.contexto[2]+" min"+" · "+relogio(sobra)+" ao final, em terreno plano. Escolha só se estiver confortável com esse tempo adicional.";
  btn.textContent=s.extra?"Retirar caminhada":"Adicionar "+relogio(sobra);
  btn.setAttribute("aria-pressed",String(!!s.extra));
  const atualizar=()=>{
@@ -118,12 +118,29 @@ function blocoInicial(s) {
     '</ol><small>Tempo e calorias já incluídos na sessão. As pausas fazem parte de cada etapa. Se sentir dor ou tontura, interrompa.</small></details>';
 }
 // A mesma regra de carga e tempo atende ao planejamento e às trocas.
+// Agrupe variantes pelo movimento final, inclusive quando o aparelho muda.
+function familia(code){
+ const padroes=[/panturrilha|calcanhar$|^ponta$/, /barra fixa/, /remada/, /puxada/, /agachamento (com halteres|goblet|sem carga)/,
+ /supino[_ ]inclinado|flexão com pés/, /supino|flexão de braços/, /desenvolvimento|pike/,
+ /crucifixo[_ ]inverso|elevação em T/, /lateral/, /abdominal|abdomen/, /ponte de glúteos|pélvica|pelvica/,
+ /rosca[_ ]martelo/, /rosca/, /triceps_polia/, /frances/, /peck_deck|crucifixo com/];
+ const i=padroes.findIndex(p=>p.test(code));
+ return i<0?code:i;
+}
+function coerente(nome,code,g){
+ if(nome.includes('Puxar'))return g!==0&&g!==7&&(g!==1||familia(code)===8);
+ if(nome.includes('Empurrar'))return familia(code)!==8;
+ return !nome.includes('Ombros e costas')||g!==0;
+}
+function composto(code){
+ return /supino|desenvolvimento|puxada|remada|agachamento|leg_press|stiff|pelvica|pélvica|ponte de glúteos|barra fixa|flexão (de braços|com pés|fechada|pike)|^cadeira$|^parede$/.test(code);
+}
 function prescricao(code,indice,nivel,objetivoId){
   const objetivo=D.obj[objetivoId];
-  const comp=[0,1,3,6,7,8,9,10,11,12,15,16].includes(indice);
+  const comp=composto(code);
   const pausa=(comp?objetivo.pausa_comp:objetivo.pausa_iso)+(nivel===1?15:nivel===3?10:0);
   const iso=code.includes("isométrica");
-  const reps=iso?"15–20 s":restrito()?"10–15":(+val("idade")>=60&&[0,2].includes(objetivoId)||positivo()&&objetivoId===2)?"8–12":nivel===1&&objetivoId===2?"8–12":
+  const reps=iso?"15–20 s":restrito()?"10–15":(+val("idade")>=60&&[0,2].includes(objetivoId)||positivo()&&objetivoId===2)?"8–12":code.startsWith("cal:")&&objetivoId===2?"10–15":nivel===1&&objetivoId===2?"8–12":
     comp?objetivo.reps_comp:objetivo.reps_iso;
   const tempo=!iso&&/unilateral|b[uú]lgaro/.test(code)?80:40;
   return {comp,pausa,reps,tempo};
@@ -157,8 +174,8 @@ function planejarSessao(bloco, nivel, objetivoId, minutosDisponiveis, modo) {
   const usados=new Set();
   function incluir(i,m=modo) {
     const code=codigoFinal(i,m);
-    if (vistos.has(code)||bloquearMovimento(i,m)) return;
-    vistos.add(code);
+    if(vistos.has(familia(code))||!coerente(nome,code,grupoBase[i])||bloquearMovimento(i,m))return;
+    vistos.add(familia(code));
     let g = grupoBase[i];
     if (m === "cal" && i === 15) g = 5;
     if(filtrarVolume&&usados.has(g))return;
@@ -170,8 +187,13 @@ function planejarSessao(bloco, nivel, objetivoId, minutosDisponiveis, modo) {
     } else extras.push(ex);
   }
   // Em calistenia, a ponte não substitui a flexão de joelhos.
-  if(adaptado()){
+  if(assistido()){
     for(const [code,,g] of adaptarLista(lista)){
+      if(!coerente(nome,code,g)||!alvos.includes(g))continue;
+      principais.push({code,g,pausa:75,reps:faixaApoio,tempo:40,q:1,comp:false});
+    }
+    if(!principais.length){
+      const [code,,g]=permitidos().find(([k,,g])=>coerente(nome,k,g))||permitidos()[0];
       principais.push({code,g,pausa:75,reps:faixaApoio,tempo:40,q:1,comp:false});
     }
   }else{
@@ -192,8 +214,8 @@ function planejarSessao(bloco, nivel, objetivoId, minutosDisponiveis, modo) {
     }
   }
   }
-  if(!adaptado()&&(temFiltro()||apoioPontual()||senior)){
-    const opcoes=permitidos();
+  if(!assistido()&&(temFiltro()||apoioPontual()||senior)){
+    const opcoes=permitidos().filter(([k,,g])=>coerente(nome,k,g));
     const adicionar=([code,,g])=>{
       principais.push({code,g,pausa:75,reps:faixaApoio,tempo:40,q:1,comp:false});
       focos.add(g);
@@ -224,8 +246,16 @@ function planejarSessao(bloco, nivel, objetivoId, minutosDisponiveis, modo) {
   const exercicios=principais.slice(), volumes=Array(10).fill(0);
   for(const e of exercicios)volumes[e.g]++;
   const auxiliar=g=>(g===6&&alvos.includes(2))||(g===7&&(alvos.includes(0)||alvos.includes(1)));
-  const peso=g=>auxiliar(g) ? (bloco.startsWith("abcd")?1:0.65):[0,2,3,4].includes(g)?1.3:1;
-  const tetoGrupo=g=>auxiliar(g)?nivel+(bloco.startsWith("abcd")?3:2):7+nivel;
+  const prioridade=g=>objetivoId===0&&+val('dias')===3&&!restrito()&&!positivo()&&!temFiltro()&&!senior&&!apoioPontual()&&
+    ((bloco==='push'&&g===0)||(bloco==='pull'&&g===2)||(bloco==='legs'&&[3,4].includes(g)));
+  // Em PPL curto de hipertrofia, priorizar os grandes grupos, preservando tempo para os acessórios.
+  for(const e of [...exercicios,...extras]){
+    if(alvos.some(prioridade)&&!valLeve()&&!guiado(e.code)){
+      e.pausa=Math.min(e.pausa,e.comp?105:75);
+    }
+  }
+  const peso=g=>prioridade(g)?4.8:auxiliar(g) ? (bloco.startsWith("abcd")?1:0.65):[0,2,3,4].includes(g)?1.3:1;
+  const tetoGrupo=g=>prioridade(g)?10:auxiliar(g)?nivel+(bloco.startsWith("abcd")?3:2):7+nivel;
   const limite=Math.min([0,9,11,12][nivel],Math.max(principais.length,alvos.length+2+nivel));
   const maxSeries=restrito()?Math.min(16,principais.length*2):[0,27,32,36][nivel];
   let series=exercicios.length;
@@ -235,8 +265,9 @@ function planejarSessao(bloco, nivel, objetivoId, minutosDisponiveis, modo) {
       if(guiado(e.code)&&e.q>=2)return;
       if(restrito()&&(nova||e.q>=2))return;
       if(volumes[e.g]>=tetoGrupo(e.g))return;
-      if(!nova&&e.q>=Math.min(nivel+2,(e.comp?objetivo.series_comp:objetivo.series_iso)+nivel))return;
+      if(!nova&&e.q>=(prioridade(e.g)?4:Math.min(nivel+2,(e.comp?objetivo.series_comp:objetivo.series_iso)+nivel)))return;
       const nota=volumes[e.g]/peso(e.g)+(nova?(volumes[e.g]?0.55:1.5):e.q*.22);
+      if(tempo+e.tempo+(nova?60:e.pausa)>disponivel)return;
       if(!best||nota<best.nota)best={e,nova,nota,custo:e.tempo+(nova?60:e.pausa)};
     }
     for(const e of exercicios)avaliar(e,false);
@@ -268,6 +299,7 @@ function planejarSessao(bloco, nivel, objetivoId, minutosDisponiveis, modo) {
   cardio=Math.min(tetoAerobico,(total-tempo)/60);
   cardioInfo.minutos=cardio;
   if(minutosDisponiveis>90&&!restrito()&&!temFiltro()&&!apoioPontual()&&!positivo()&&!valLeve())cardioInfo.motivo+=" O bloco aeróbico leva em conta o tempo disponível após o aquecimento, as séries e as pausas. Ajuste o ritmo à sua disposição.";
+  exercicios.sort((a,b)=>Number(composto(b.code))-Number(composto(a.code)));
   const itens = exercicios.map((e) => [e.code, e.q, e.reps, e.pausa, nomesGrupo[e.g], e.tempo]);
   const distribuicao = volumes
     .map((v, i) => (v ? nomesGrupo[i] + " × " + v : ""))
@@ -288,7 +320,7 @@ function planejarSessao(bloco, nivel, objetivoId, minutosDisponiveis, modo) {
 }
 let ultimoPlano;
 function montar(divisao, diasNaSemana, nivel, objetivoId, minutos, modalidade) {
-  const chave = [divisao, diasNaSemana, nivel, objetivoId, minutos, modalidade, ...movimentos(),restrito(),adaptado(),apoioPontual(),positivo(),val("idade")].join("/");
+  const chave = [divisao, diasNaSemana, nivel, objetivoId, minutos, modalidade, ...movimentos(),restrito(),assistido(),apoioPontual(),positivo(),val("idade")].join("/");
   if (ultimoPlano && ultimoPlano.chave === chave) return ultimoPlano.valor;
   const dias = rotinas[divisao] ? rotinas[divisao][2].slice(0, diasNaSemana) : modelosLetra[divisao];
   const valor = dias.map((b) => planejarSessao(b, nivel, objetivoId, minutos, modalidade));
@@ -395,7 +427,8 @@ function motivo(s, i) {
   const reps = r.endsWith(" s")
     ? r +
       " de sustentação. A estimativa inclui tempo para entrar e sair da posição. Como o movimento é isométrico, o plano mede o tempo na posição em vez de contar repetições."
-    : +val("idade")>=60&&[0,2].includes(obj)?r+" repetições por série. Priorize controle e progressão gradual, sem buscar a carga máxima.":r +
+    : k.startsWith("cal:")&&obj===2&&!restrito()&&+val("idade")<60&&!positivo()?r+" repetições controladas. Se estiver fácil, aumente gradualmente a dificuldade da variação, sem perder a técnica.":
+    +val("idade")>=60&&[0,2].includes(obj)?r+" repetições por série. Priorize controle e progressão gradual, sem buscar a carga máxima.":r +
       " repetições por série. A faixa foi escolhida para " +
       focoTreino +
       ". " +
@@ -427,21 +460,24 @@ function motivo(s, i) {
 function custo(x) {
   return x[1] * x[5] + (x[1] - 1) * x[3];
 }
-function opcoesTroca(s, i) {
+function opcoesTroca(s, i, permitirOutroGrupo=false) {
   const [obj, n, t, modo] = s.contexto,
     orig = s.itens[i],
     foco = orig[4];
-  const vagas = t * 60 - s.tempo - s.cardio * 60 + custo(orig),
+  const vagas = t * 60 - s.tempo - s.cardioInfo.minutos * 60 + custo(orig),
     lista = new Map();
-  if(adaptado()){
-    return permitidos().filter(([k,,g])=>(!temFiltro()||nomesGrupo[g]===foco)&&!s.itens.some(x=>x[0]===k)).map(([k,,g])=>({
+  if(assistido()){
+    const permitirMudanca=permitirOutroGrupo&&!temFiltro();
+    return permitidos().filter(([k,,g])=>coerente(s.nome,k,g)&&(nomesGrupo[g]===foco||permitirMudanca)&&!s.itens.some(x=>x[0]===k)).map(([k,,g])=>({
       x:[k,orig[1],orig[2],orig[3],nomesGrupo[g],orig[5]],categoria:"Com apoio · "+nomesGrupo[g],tempo:s.tempo
     }));
   }
   for (const m of [...new Set([modo, "misto", "cal", "livre", "maq"])]) {
-    chaves.forEach((base, j) => {
+    chaves.forEach((_, j) => {
       if (nomesGrupo[grupoBase[j]] !== foco || (m === "cal" && j === 15)) return;
       const k=codigoFinal(j,m);
+      if(!coerente(s.nome,k,grupoBase[j])||s.itens.some(([c],idx)=>idx!==i&&c&&familia(c)===familia(k)))return;
+      if(s.itens.some(([c],idx)=>c&&(idx<i&&!composto(c)&&composto(k)||idx>i&&composto(c)&&!composto(k))))return;
       if (bloquearMovimento(j,m)||!D.ex[k] || lista.has(k) || s.itens.some((x) => x[0] === k)) return;
       const {reps:r,pausa,tempo:seg}=prescricao(k,j,n,obj);
       const x = k===s.base[i][0] ? s.base[i].slice() : [k, s.base[i][1], r, pausa, foco, seg];
@@ -474,31 +510,26 @@ function prepararTrocas(s) {
   s.itens = s.base.slice();
   s.codigo = JSON.stringify([s.dia, s.nome, s.contexto, s.base.map((x) => x[0])]);
   const saved = trocas[s.codigo];
-  if (!Array.isArray(saved) || !saved.every(Array.isArray) || saved.length !== s.itens.length) return;
-  const edits = saved.map(([k],i)=>{
-    const base=s.base[i];
-    if(k===base[0]) return {x:base.slice(),original:true};
-    return opcoesTroca({...s,tempo:0,itens:s.base.map((x,j)=>j===i?x:[""])},i).find(v=>v.x[0]===k);
-  });
-  if(edits.includes(undefined)||new Set(saved.map(z=>z[0])).size!==saved.length)return;
-  const items=edits.map((v,i)=>{
-    const x=v.x.slice(),[,q,p]=saved[i];
-    x[1]=Math.min(x[1], Math.max(1,Number.isInteger(q)?q:1));
-    if(!v.original){
-      const minimo=x[3]-(v.x[1]>1?[30,15,30,15][s.contexto[0]]:0);
-      x[3]=Number.isInteger(p)&&p>=minimo&&p<=x[3]?p:minimo;
-    }
-    return x;
-  });
-  let excesso = s.aquecimento + items.reduce((a, x) => a + 60 + custo(x), 0) + s.cardio * 60 - s.contexto[2] * 60;
-  for (let i = 0; i < items.length && excesso > 0; i++)
-    if (edits[i])
-      while (items[i][1] > 1 && excesso > 0) {
-        items[i][1]--;
-        excesso -= items[i][3] + items[i][5];
-      }
-  if (excesso <= 0) {
-    s.itens = items;
-    atualizarSessao(s);
+  if(!Array.isArray(saved)||saved.length!==s.base.length)return;
+  // A Build 11 guardava [id, séries, pausa]. Nunca importar a prescrição antiga.
+  const ids=saved.map((v,i)=>Array.isArray(v)?v[0]:v===null?s.base[i][0]:v);
+  if(new Set(ids).size!==ids.length)return;
+  // Liberar posições trocadas em conjunto, inclusive se outro item usar seu ID.
+  const itens=s.base.map((x,i)=>ids[i]===x[0]?x:["",...x.slice(1)]);
+  let tempo=s.tempo;
+  for(const [i,id] of ids.entries()){
+    const original=s.base[i];
+    if(id===original[0])continue;
+    itens[i]=original;
+    const opcoes=opcoesTroca({...s,tempo,itens},i,typeof saved[i]==='string');
+    const troca=opcoes.find(v=>v.x[0]===id);
+    if(!troca)continue;
+    itens[i]=troca.x;
+    tempo=troca.tempo;
   }
+  if(new Set(itens.map(x=>familia(x[0]))).size!==itens.length||
+    itens.some(([k],i)=>i&&composto(k)&&!composto(itens[i-1][0])))return;
+  s.itens=itens;
+  atualizarSessao(s);
 }
+

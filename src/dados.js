@@ -299,7 +299,7 @@ const modelosLetra = {
 Object.assign(blocos, {
   abcd1: ["Peito e costas", 1, 6, 0, 9, 4, 19, 17],
   abcd2: ["Quadríceps", 10, 11, 13, 14, 21, 22],
-  abcd3: ["Ombros e costas", 3, 8, 7, 2, 4, 17, 19],
+  abcd3: ["Ombros e costas", 3, 8, 7, 5, 4, 17, 19],
   abcd4: ["Posteriores e glúteos", 15, 16, 12, 14, 21, 22],
   abcde1: ["Peito e tríceps", 0, 1, 2, 19, 20, 4],
   abcde2: ["Costas e abdômen", 6, 8, 7, 9, 5, 22],
@@ -803,3 +803,4 @@ const musculos = {
   calves: "Panturrilhas",
   adductors: "Adutores",
 };
+
