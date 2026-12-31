@@ -43,8 +43,7 @@ with sync_playwright() as pw:
             click("Remover refeição","#box82")
         page.evaluate("navigator.serviceWorker.ready.then(()=>true)")
         page.reload()
-        page.select_option("#saude0","nao")
-        page.click("#aplicar")
+        assert page.is_visible("#btDiario")
         page.click("#btDiario")
         assert page.locator("#refs82 .card82").count()==0
         page.click("#btFood")

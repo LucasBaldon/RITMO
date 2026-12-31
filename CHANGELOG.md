@@ -6,7 +6,7 @@
 - Correções em Puxar e ABCD, ordem de exercícios, volume do PPL, calistenia, esforço e conclusão por séries. A finalização fica após os exercícios.
 - Revisão da estimativa de gasto, porções, filtros alimentares, fibras e lembrete de B12.
 - Demonstrações em MP4 com duas posições estáticas por exercício. Cache de vídeos sob demanda, biblioteca, favoritos, anotações e painel semanal.
-- Mantida a chave de armazenamento da versão pública. Triagem atual exigida ao retomar.
+- Mantida a chave de armazenamento da versão pública. A triagem concluída fica junto ao perfil salvo neste navegador. A entrada é direta e o backup exportado continua sem a triagem. Perfis antigos precisam responder uma vez.
 
 ## 2026.12.30.8
 

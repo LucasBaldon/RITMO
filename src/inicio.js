@@ -8,6 +8,7 @@ try {
   dados=null;versao=0;
   if(baseLocal)alertaLocal("Cópia local ilegível. Exporte os dados disponíveis antes de substituir o perfil.");
 }
+limparTriagem();
 opcoes();
 marcarTempo();
 $("aplicar").disabled = false;
@@ -30,8 +31,17 @@ if (dados && dados.campos) {
   favoritos=conhecidos(dados.favoritos);
   evitados=conhecidos(dados.evitados);
   aplicarPreferencias(dados.preferencias);
-  $("localstatus").textContent="Perfil recuperado. Confirme a triagem para retomar o treino.";
+  $("localstatus").textContent="Perfil recuperado. Responda à triagem uma vez para abrir o plano automaticamente nas próximas visitas.";
   extras=lerExtras(dados.extras);tema(extras.auto?sistema.matches:!!dados.escuro);
+  if(restaurarTriagem(dados.triagem)&&completo()){
+    const entrada=validarPerfil();
+    if(entrada&&gerar(entrada)){
+      mostrar();
+      aba(false);
+      estadoGravacao("Salvo neste navegador.");
+      $("localstatus").textContent="Perfil e triagem salvos neste navegador.";
+    }
+  }
 }
 } catch (erro) {
   console.error("Falha na restauração", erro);
@@ -41,7 +51,7 @@ if (dados && dados.campos) {
   $("avisoLocal").hidden = false;
   $("avisoLocal").textContent = "Não foi possível recuperar o plano. A cópia local foi mantida. Confira o perfil antes de continuar.";
 }
-limparTriagem();
+if(!perfil)limparTriagem();
 restaurando = false;
 tela(!!perfil, false);
 

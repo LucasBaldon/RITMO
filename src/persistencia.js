@@ -99,7 +99,7 @@ function gravarEstado(estado){
   try{
     const json=JSON.stringify({...estado,versao:versao+1});
     localStorage.setItem(CHAVE,json);
-    baseLocal=json;versao++;
+    baseLocal=json;dados=estado;versao++;
     $("conflito").hidden=true;
     estadoGravacao("Salvo neste navegador.");
     return true;
@@ -109,6 +109,6 @@ function salvarLocal(){
   if(restaurando||!$("form").hidden)return;
   if(!$("guardar").checked){estadoGravacao("Somente nesta aba. Exporte antes de sair.");return}
   estadoGravacao("Salvando…");
-  return gravarEstado(dadosCompletos());
+  return gravarEstado({...dadosCompletos(),triagem:triagemLocal()});
 }
 

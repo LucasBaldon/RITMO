@@ -7,7 +7,7 @@ Aplicativo de portfólio de **Lucas Baldon do Nascimento** para planejar treinos
 ## Primeiros passos
 
 1. Acesse o site ou extraia o ZIP e abra **Ritmo_Local.html** em um navegador com JavaScript habilitado.
-2. Complete o perfil e a triagem. Ative **Salvar neste navegador** se quiser retomar os registros. As respostas da triagem precisam ser confirmadas ao reabrir.
+2. Complete o perfil e a triagem. Ative **Salvar neste navegador** se quiser retomar os registros. Ao salvar, o plano volta a abrir diretamente neste navegador. Perfis antigos e backups importados pedem a triagem uma vez. Se sua saúde mudar, use **Editar perfil** antes de treinar. A triagem e a confirmação de liberação ficam no dispositivo e não entram na exportação.
 3. Escolha um dia. Consulte o aquecimento, use **Ver** para assistir ao movimento e abra **Registrar execução**. Ao registrar a última série prevista, o exercício fica marcado. Use **Finalizar treino** ao fim da lista. O cardio é opcional para avançar a sequência.
 4. Em **Alimentação**, confira o dia, os filtros, a estimativa de gasto e as trocas. A redução de 10% é uma simulação opcional quando disponível.
 5. No **Diário**, registre alimentos pela tabela ou pelo rótulo. As metas de hoje acompanham o plano adulto quando disponível e podem ser ajustadas manualmente. Para voltar aos valores calculados, escolha **Usar metas do plano**.
@@ -43,6 +43,7 @@ python tests/integridade.py
 python -m pip install playwright
 python -m playwright install chromium
 python tests/diario.py
+python tests/retomar.py
 ```
 
 A verificação de integridade compara a distribuição publicada, os vídeos, a sintaxe e o ZIP. A regressão do diário percorre exclusões, cancelamento, recarga e trocas de porção em 390 e 1.440 pixels. As capturas e os relatórios de builds antigas em `docs/` são registros históricos.

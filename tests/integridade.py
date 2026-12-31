@@ -4,6 +4,7 @@ from pathlib import Path
 import re
 import subprocess
 import zipfile
+import io
 
 root = Path(__file__).resolve().parents[1]
 dist = root / "dist"
@@ -23,6 +24,7 @@ for name in ("index.html", "Ritmo_Local.html"):
             assert sha256((dist/path).read_bytes()).hexdigest()[:24] == Path(path).stem
     else:
         assert not paths and page.count("data:video/mp4;base64,") == 69
-        with zipfile.ZipFile(root/"builds/RITMO_Build_8.1.zip") as z:
+        parts = [(root/"builds"/f"RITMO_Build_8.1.part{i}").read_bytes() for i in (1,2)]
+        with zipfile.ZipFile(io.BytesIO(b"".join(parts))) as z:
             assert z.read(name) == page.encode()
 print("Integridade OK")

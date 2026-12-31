@@ -12,13 +12,13 @@ function limparTriagem(){
 }
 $('sexo').addEventListener('change',limparTriagem);
 $('saude0').onchange=()=>{
-  if(anterior&&positivo())reconfirmar=true;
+  if(anterior&&positivo()){reconfirmar=true;suspenderRetomada()}
   $('liberado').checked=false;
   avisoSaude();
 };
 function positivo(){return perguntasDOM.some(el=>el.value==='sim')}
 $('liberado').onchange=()=>{
-  if(anterior && !$('liberado').checked) reconfirmar=true;
+  if(anterior && !$('liberado').checked){reconfirmar=true;suspenderRetomada()}
   avisoSaude();
 };
 function avisoSaude(){
@@ -35,7 +35,7 @@ function gestante(){return val('sexo')==='F'&&val('gravida')==='sim'}
 const avisoGestacao='O RITMO não oferece plano para gestantes. Converse com a equipe do pré-natal sobre exercícios e alimentação.';
 $('gravida').onchange=()=>{
   if(gestante()){
-    if(anterior)reconfirmar=true;
+    if(anterior){reconfirmar=true;suspenderRetomada()}
     $('liberado').checked=false;
     falha('gravida',avisoGestacao);
   }else limparErro();
@@ -49,7 +49,29 @@ function triagem(){
   if(positivo()&&!$('liberado').checked)return falha('liberado','Obtenha liberação médica antes de treinar. Não prossiga sem essa avaliação.');
   return true;
 }
-// Somente preferências de movimento são persistidas. Nunca salvar as respostas.
+// A triagem fica apenas na cópia local após validar o perfil, sem entrar na exportação.
+function triagemLocal(){
+  return {sexo:val('sexo'),saude:val('saude0'),gestacao:val('sexo')==='F'?val('gravida'):null,
+          liberacao:positivo()&&$('liberado').checked};
+}
+function restaurarTriagem(t){
+  if(!t||t.sexo!==val('sexo')||!['M','F'].includes(t.sexo)||
+     !['sim','nao'].includes(t.saude)||t.liberacao!==(t.saude==='sim')||
+     t.gestacao!==(t.sexo==='F'?'nao':null))return false;
+  $('gravida').value=t.gestacao||'';
+  $('saude0').value=t.saude;
+  $('liberado').checked=t.liberacao;
+  avisoSaude();
+  return triagem();
+}
+// Se a pessoa informar uma contraindicação, não retomar o plano antigo ao recarregar.
+function suspenderRetomada(){
+  if(!anterior||!dados?.triagem||!conferirVersao())return;
+  const copia=JSON.parse(baseLocal);
+  delete copia.triagem;
+  gravarEstado(copia);
+}
+
 const opcoesMovimento=['joelho','ombro','lombar','acessivel','leve'];
 function movimentos(){return opcoesMovimento.filter(k=>$(k).checked)}
 function aplicarMovimentos(ids){for(const k of opcoesMovimento)$(k).checked=Array.isArray(ids)&&ids.includes(k)}
@@ -102,12 +124,13 @@ function orientar(){
   if(+val('idade')<18)textos.push('Supervisão de profissional qualificado. Use cargas leves a moderadas, sem testes de carga máxima.');
   if(+val('idade')>=60)textos.push('Prefira máquinas ou versões com suporte. Pratique equilíbrio com apoio estável durante o aquecimento. Mantenha uma carga moderada que consiga controlar. Progrida aos poucos, sem treinar até a falha.');
   if(assistido())textos.push('Versões adaptadas têm prioridade sobre os equipamentos escolhidos. Confira a capacidade do assento e dos aparelhos. Respeite a liberação profissional e pare se houver dor ou tontura.');
-  if(positivo())textos.push('Siga os limites da liberação médica. Pare se surgirem sintomas.');
+  if(positivo())textos.push('Respeite os limites da liberação informada. Não treine com sintomas.');
   if(apoioPontual())textos.push('Confira a capacidade dos aparelhos. Alguns movimentos com o peso corporal foram ajustados.');
   if(temFiltro())textos.push('O filtro pode mudar o grupo trabalhado. Confirme as alternativas com o profissional que acompanha sua lesão.');
   if(valLeve())textos.push('Semana leve ativa. Volume reduzido, sem aumentar a carga. Desative em Editar perfil ao terminar.');
   else if(Math.floor(rotacao.concluidos/agenda.length)%5===4)textos.push('Se houver cansaço acumulado, considere ativar Semana leve em Editar perfil.');
   textos.push('Para avançar, marque toda a musculação e finalize a sessão. O cardio é registrado à parte.');
+  if($('guardar').checked)textos.push('Se sua saúde mudar, atualize a triagem em Editar perfil antes de treinar.');
   return textos.join(' ');
 }
 const movimentosGuiados=[
