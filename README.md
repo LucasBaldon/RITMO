@@ -2,7 +2,7 @@
 
 Aplicativo de portfólio de **Lucas Baldon do Nascimento** para planejar treinos, registrar séries e acompanhar a alimentação. Funciona no navegador, sem conta ou banco de dados remoto.
 
-[Abrir o RITMO](https://lucasbaldon.github.io/RITMO/) · [Baixar a Build 8.1 para uso offline](https://lucasbaldon.github.io/RITMO/builds/RITMO_Build_8.1.html) · [Histórico de versões](CHANGELOG.md) · [Créditos](CREDITOS.md)
+[Abrir diretamente a Build 8.1](https://lucasbaldon.github.io/RITMO/RITMO_8.1.html) · [Abrir o RITMO](https://lucasbaldon.github.io/RITMO/) · [Baixar a Build 8.1 para uso offline](https://lucasbaldon.github.io/RITMO/builds/RITMO_Build_8.1.html) · [Histórico de versões](CHANGELOG.md) · [Créditos](CREDITOS.md)
 
 ## Primeiros passos
 
@@ -36,7 +36,7 @@ python build.py
 python -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
-Para publicar uma alteração, sincronize os arquivos web de `dist/` com a raiz e a página de download com os dois arquivos `.part1` e `.part2` em `builds/`. O botão de download reúne as partes no navegador e confere o SHA-256 antes de entregar o ZIP. Mantenha os pacotes anteriores. Os testes abaixo usam Node.js e Playwright para Python.
+Para publicar uma alteração, sincronize o endereço versionado `RITMO_8.1.html` e os demais arquivos web de `dist/` com a raiz e a página de download com os dois arquivos `.part1` e `.part2` em `builds/`. O botão de download reúne as partes no navegador e confere o SHA-256 antes de entregar o ZIP. Mantenha os pacotes anteriores. Os testes abaixo usam Node.js e Playwright para Python.
 
 ```sh
 python tests/integridade.py

@@ -47,6 +47,7 @@ def build():
     links = '<link rel="manifest" href="app.webmanifest"><link rel="icon" href="192.png"><link rel="apple-touch-icon" href="192.png">'
     web = page.replace("<title>", links + "<title>").replace("connect-src 'none'", "connect-src 'self'")
     write("index.html", web.replace(" · local</strong>", "</strong>"))
+    shutil.copyfile(OUT / "index.html", OUT / f"RITMO_{VERSION}.html")
     files = ["index.html", "app.webmanifest", "192.png", "512.png"]
     for name in files[1:]:
         shutil.copyfile(ROOT / "assets" / name, OUT / name)
