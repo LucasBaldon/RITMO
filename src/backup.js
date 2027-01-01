@@ -20,6 +20,7 @@ function dadosCompletos(){
 function exportarTudo(){
  if(!perfil||!$('form').hidden)return;
  baixarPacote(dadosCompletos());
+ extras.backup=Date.now();salvarLocal();atualizarAviso();
 }
 function baixarPacote(estado){
  const a=document.createElement("a");

@@ -35,7 +35,7 @@ function minutosIniciais(t,n,o,cardio) {
 }
 let caminhadas=new Set();
 function sobraCaminhada(s){
-  return !restrito()&&!temFiltro()&&!apoioPontual()&&!positivo()&&!valLeve() ? Math.max(0,s.contexto[2]*60-s.tempo-Math.round(60*s.cardioInfo.minutos)):0;
+  return permiteComplemento() ? Math.max(0,Math.min(900,s.contexto[2]*60-s.tempo-Math.round(60*s.cardioInfo.minutos),2700-Math.round(60*s.cardioInfo.minutos))):0;
 }
 function aplicarCaminhada(s){
   const livre=sobraCaminhada(s);
@@ -53,7 +53,7 @@ function controleCaminhada(s){
  box.innerHTML='<strong>Caminhada leve opcional</strong><p></p><button type="button" id="andar"></button><small style="display:block;margin-top:9px"></small>';
  document.querySelector(".tempoPlano").after(box);
  const btn=$("andar");
- box.querySelector("p").textContent=(s.extra?"Incluída no total de ":"Para completar ")+s.contexto[2]+" min"+" · "+relogio(sobra)+" ao final, em terreno plano. Escolha só se estiver confortável com esse tempo adicional.";
+ box.querySelector("p").textContent=(s.extra? "Incluída na sessão de ":"Tempo disponível de ")+s.contexto[2]+" min"+" · "+relogio(sobra)+" ao final, em terreno plano. Escolha só se estiver confortável com esse tempo adicional.";
  btn.textContent=s.extra?"Retirar caminhada":"Adicionar "+relogio(sobra);
  btn.setAttribute("aria-pressed",String(!!s.extra));
  const atualizar=()=>{
@@ -295,7 +295,11 @@ function planejarSessao(bloco, nivel, objetivoId, minutosDisponiveis, modo) {
   }
   // Só usa a folga depois de alocar séries e intervalos.
   // Os limites são progressivos e nunca ultrapassam 45 min.
-  const tetoAerobico = minutosDisponiveis<=90||temFiltro()||apoioPontual()||positivo()||restrito()||valLeve() ? cardio : Math.max(cardio,Math.floor(cardio+(45-cardio)*(minutosDisponiveis-90)/30));
+  const tetoOriginal = minutosDisponiveis<=90||temFiltro()||apoioPontual()||positivo()||restrito()||valLeve() ? cardio : Math.max(cardio,Math.floor(cardio+(45-cardio)*(minutosDisponiveis-90)/30));
+  // Distribua apenas a folga em sessões longas, sem aumentar séries ou carga.
+  const margemCardio=permiteComplemento()?Math.min(10,Math.max(0,Math.floor((minutosDisponiveis-60)/3))):0;
+  const tetoAerobico=Math.max(tetoOriginal,Math.min(30,cardio+margemCardio));
+  if(tetoAerobico>tetoOriginal&&total-tempo>cardio*60)cardioInfo.motivo+=" Parte do tempo livre foi reservada ao cardio.";
   cardio=Math.min(tetoAerobico,(total-tempo)/60);
   cardioInfo.minutos=cardio;
   if(minutosDisponiveis>90&&!restrito()&&!temFiltro()&&!apoioPontual()&&!positivo()&&!valLeve())cardioInfo.motivo+=" O bloco aeróbico leva em conta o tempo disponível após o aquecimento, as séries e as pausas. Ajuste o ritmo à sua disposição.";
@@ -306,7 +310,7 @@ function planejarSessao(bloco, nivel, objetivoId, minutosDisponiveis, modo) {
     .filter(Boolean)
     .join(" · ");
   return {
-    alvos,excluidos,filtrarVolume,
+    bloco,alvos,excluidos,filtrarVolume,
     nome:temFiltro()?(itens.some(x=>alvos.some(g=>nomesGrupo[g]===x[4]))?"Adaptado · "+nome:"Alternativa · "+itens[0][4]):nome,
     metForca:itens.every(x=>guiado(x[0]))?2.8:D.obj[objetivoId].met,
     tempo,
@@ -348,24 +352,8 @@ function painelTempo(s){
   return '<section class="tempoPlano" aria-label="Distribuição do tempo"><div class="tempoTopo"><strong>Tempo estimado</strong><span>'+relogio(usado)+' de '+s.contexto[2]+' min</span></div><div class="tempoBarra" aria-hidden="true">'+
   partes.map((p,i)=>'<i style="background:'+cores[i]+';width:'+100*p[1]/limite+'%"></i>').join("")+
   '</div><dl>'+partes.map(([k,v],i)=>'<div><dt><i style="background:'+cores[i]+'"></i>'+k+'</dt><dd>'+relogio(v)+'</dd></div>').join("")+
-  '</dl><p>'+notaTempo(s)+'</p>'+alternativaTempo(s)+'</section>';
+  '</dl><p>'+notaTempo(s)+'</p>'+'</section>';
 }
-function alternativaTempo(s){
-  const [o,n,t,m]=s.contexto, dias=agenda.length, i=agenda.indexOf(s);
-  if(temFiltro()||restrito()||valLeve()||i<0||s.tempo+s.cardio*60>=t*54)return "";
-  let melhor=null, ganho=299;
-  for(const [id,[nome,freq,blocosDia]] of Object.entries(rotinas)){
-    if(!freq.includes(dias)||val("div")===id)continue;
-    const opcao=planejarSessao(blocosDia[i],n,o,t,m);
-    const seg=opcao.tempo+opcao.cardio*60;
-    if(seg-s.tempo-s.cardio*60>ganho&&opcao.nome!==s.nome){
-      ganho=seg-s.tempo-s.cardio*60;
-      melhor=nome+" · "+opcao.nome+" ("+relogio(seg)+")";
-    }
-  }
-  return melhor?'<p><strong>Outra divisão para '+dias+' dias</strong><br>'+melhor+'. Estimativa para a mesma posição na semana. Mudar a divisão reorganiza a semana inteira.</p>':"";
-}
-
 function dur(s) {
   const totalSegundos = Math.round(s.tempo + 60 * s.cardio);
   const minutos = Math.floor(totalSegundos / 60),

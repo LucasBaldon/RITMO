@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "dist"
 MODULES = """dados imagens interface perfil impressao diario detalhes sessao treino
 historico execucao seguranca alimentacao backup persistencia semana trocasMenu
-treinador painel inicio instalacao""".split()
+treinador painel equilibrio inicio instalacao""".split()
 
 
 def read(path):
@@ -51,7 +51,7 @@ def build():
     files = ["index.html", "app.webmanifest", "192.png", "512.png"]
     for name in files[1:]:
         shutil.copyfile(ROOT / "assets" / name, OUT / name)
-    worker = read("assets/sw.js").replace("/* FILES */", json.dumps(files))
+    worker = read("assets/sw.js").replace("ALIAS_BUILD",f"RITMO_{VERSION}.html").replace("/* FILES */", json.dumps(files))
     digest = hashlib.sha256(worker.encode())
     for name in files:
         digest.update((OUT / name).read_bytes())

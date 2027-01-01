@@ -118,6 +118,7 @@ function gerar(entrada, confirmar=true) {
     .split(" ")
     .map((dia, i) => ({ ...novo[posicao(i)], dia, letra: "ABCDEF"[posicao(i)] }));
 
+  proposta.forEach(restaurarCurto);
   proposta.forEach(prepararTrocas);
   proposta.forEach(respeitarPreferencias);
   proposta.forEach(aplicarCaminhada);
@@ -168,7 +169,8 @@ function gerar(entrada, confirmar=true) {
               ? "obesidade grau II"
               : "obesidade grau III";
   perfil = { idade, h, peso, sexo, imc, faixa, o };
-  agenda.forEach(s=>atualizarGasto(s,peso));
+  if(!agenda.some(s=>s.original))delete extras.curto;
+  agenda.forEach(s=>{atualizarGasto(s,peso);if(s.original)atualizarGasto(s.original,peso)});
   sincronizarMarcas();
   return true;
 }
@@ -288,6 +290,7 @@ function mostrar() {
   controlesSessao();
   painelSemana();
   painelHoje();
+  opcoesTempo(s);
   progresso();
   alimentacao();
 }

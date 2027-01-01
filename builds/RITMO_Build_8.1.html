@@ -30,7 +30,7 @@ btn.onclick=async()=>{
     }));
     const zip=new Blob(partes,{type:"application/zip"});
     const digest=await crypto.subtle.digest("SHA-256",await zip.arrayBuffer());
-    if(Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,"0")).join("")!=="016fdba4d93f3c22c1ca16d35c28599c5a05c183099f540b3065c9a2b7e11bd1")throw Error();
+    if(Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,"0")).join("")!=="27fb2e2e6c1a110b686ca19b8fb3d105d300986ae3282818c5e248d1aef054e7")throw Error();
     const a=document.createElement("a");
     a.href=URL.createObjectURL(zip);a.download=nome+".zip";a.textContent="Baixar novamente";
     msg.replaceChildren("Arquivo verificado. ",a);a.click();

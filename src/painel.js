@@ -6,6 +6,9 @@ function lerExtras(x={}){
  for(const [k,v] of Object.entries(x?.notas||{}))if(Object.hasOwn(D.ex,k)&&typeof v==='string')o.notas[k]=v.slice(0,300);
  for(const [k,v] of Object.entries(x?.horarios||{}))if(/^[0-6]$/.test(k)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v))o.horarios[k]=v;
  for(const [k,v] of Object.entries(x?.ordem||{}))if(k.startsWith('dia-')&&Array.isArray(v)&&v.every(Number.isInteger))o.ordem[k]=v;
+ if(Number.isSafeInteger(x?.backup)&&x.backup>0&&x.backup<=Date.now())o.backup=x.backup;
+ const c=x?.curto;
+ if(c&&typeof c.id==='string'&&c.id.length<800&&Number.isInteger(c.min)&&c.min>=30&&c.min<120)o.curto={id:c.id,min:c.min};
  return o;
 }
 let extras=lerExtras();
@@ -46,7 +49,7 @@ function metricas(){
   const dt=dataHistorico(h);if(!dt||dt>data)continue;
   if(h.sessaoCompleta&&h.arquivado){
    semanas.add(Math.floor((Date.parse(inicio)-Date.parse(dt)+6*86400000)/604800000));
-   if(dt>=inicio)sessoes.add(h.id.split('|').slice(0,2).join('|'));
+   if(dt>=inicio)sessoes.add(idSessao(h));
   }
   if(dt>=inicio)series+=h.registros?.length||0;
   for(const r of h.registros||[])if(r.carga>0&&D.ex[h.k])pr.set(h.k,Math.max(pr.get(h.k)||0,r.carga));

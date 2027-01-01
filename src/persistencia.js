@@ -55,10 +55,12 @@ function salvarTroca(dia){
   else delete trocas[dia.codigo];
 }
 function instantaneo(){
-  return {trocas:{...trocas},agenda,plano,atual,consulta,descanso,indiceFoco,feitos:new Set(feitos),
+  return {curto:extras.curto,metaHoje:livro.dias[hoje82()],trocas:{...trocas},agenda:agenda.slice(),plano,atual,consulta,descanso,indiceFoco,feitos:new Set(feitos),
     rotacao:{...rotacao},ciclos:{...ciclos},historico:historico.map(h=>h.arquivado?h:{...h})};
 }
 function restaurarSessao(estado){
+  extras.curto=estado.curto;
+  if(estado.metaHoje)livro.dias[hoje82()]=estado.metaHoje;else delete livro.dias[hoje82()];
   ({trocas,agenda,plano,atual,consulta,descanso,indiceFoco,feitos,rotacao,ciclos,historico}=estado);
   mostrar();
   $("sessaoStatus").textContent="Sessão mantida em aberto. Verifique o aviso de armazenamento.";

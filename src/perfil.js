@@ -10,7 +10,7 @@ function tela(plano, move = true) {
   pararPausa();
   limparErro();
   $("resultado").hidden = !plano;
-  $("form").hidden = plano;
+  $("form").hidden = plano;atualizarAviso();
   $("fluxo").classList.toggle("pronto", plano);
   $("resultado").classList.toggle("entrar", plano);
   $("form").classList.toggle("entrar", !plano);

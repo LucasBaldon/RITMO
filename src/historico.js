@@ -40,6 +40,12 @@ function botoesHistorico(media, data, render) {
       const antes = historico,
         marcas = feitos;
       rascunhos.clear();
+      const contador=rotacao.concluidos;
+      const removidos=new Set(antes.filter(h=>alvo(h)&&h.sessaoCompleta&&h.arquivado).map(idSessao));
+      rotacao.concluidos=tudo?0:Math.max(0,contador-removidos.size);
+      const diaAtual=livro.dias[hoje82()];
+      const fixa=diaAtual?.concluida;
+      if(diaAtual&&(tudo||data===hoje82()))delete diaAtual.concluida;
       historico = antes.filter((h) => !alvo(h));
       feitos = new Set();
       if (!tudo)
@@ -53,6 +59,7 @@ function botoesHistorico(media, data, render) {
           }),
         );
       if (salvarLocal() === false) {
+        rotacao.concluidos=contador;if(diaAtual)diaAtual.concluida=fixa;
         historico = antes;
         feitos = marcas;
         alert("O navegador impediu a gravação. Nenhum registro foi apagado.");
@@ -301,6 +308,7 @@ function abrirCalendario() {
       for (const h of antigos)
         media.append(el("p", [h.data, D.ex[h.k]?.[0], h.sessao].filter(Boolean).join(" · ")));
     }
+    resumoSemana(media,selecionado,render);
     painelHistorico(media,render);
   }
   render();
@@ -361,6 +369,7 @@ function painelHistorico(media,render){
    for(const h of historico)if(h.k===s.value&&dataHistorico(h))for(const r of h.registros||[])dias.set(dataHistorico(h),Math.max(dias.get(dataHistorico(h))||0,r.carga));
    const pontos=[...dias].sort().slice(-10),max=Math.max(1,...pontos.map(p=>p[1]));
    out.textContent='Carga máxima por dia · até 10 dias com séries';
+   curvaCarga(out,pontos);
    for(const [dia,kg] of pontos){
     const linha=document.createElement('div');linha.className='cargaDia';
     linha.innerHTML='<span></span><div><i></i></div><b></b>';

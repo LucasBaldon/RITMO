@@ -33,7 +33,7 @@ self.addEventListener('fetch',event=>{
   const url=new URL(event.request.url);
   if(event.request.method!=='GET'||!url.href.startsWith(scope))return;
   url.search='';url.hash='';
-  const key=url.href===scope?files[0]:url.href;
+  const key=(url.href===scope||url.href===scope+'ALIAS_BUILD')?files[0]:url.href;
   if(key===files[0]){event.respondWith(pagina(event.request,key));return}
   if(/^media\/[a-f0-9]{24}\.(mp4|webm)$/.test(key.slice(scope.length))){event.respondWith(clipe(event.request,key));return}
   if(files.includes(key)){

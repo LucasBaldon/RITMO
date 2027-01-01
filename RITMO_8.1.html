@@ -240,9 +240,17 @@ header{max-width:960px;gap:8px}header .brand{margin-right:auto}
 #itens81 button{display:block;margin:5px 0;text-align:left}
 @media(max-width:530px){.capa81{padding:14px;gap:9px;grid-template-columns:1.3fr 1fr}.capa81>div+div{padding-left:10px}#hoje81 .capa81 button{padding:6px 8px}#res81{font-size:12px}.barra81 b{width:100%}}
 @media print{#hoje81,.nota{display:none!important}}
+
+#estadoOffline{display:block;font-weight:650;letter-spacing:.02em;margin:8px 0 14px}
+#lembreteBackup:not([hidden]),.balancoSemana{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.ajusteSessao input{max-width:120px;margin:8px 0}
+.ajusteSessao button,#trocasMenu button{margin:6px 4px 4px 0}
+#trocasMenu select{min-width:0;max-width:100%;margin:5px 0}
+.balancoSemana b{background:#549e921a;border-radius:12px;flex:auto;padding:10px;text-align:center}
+#grafico svg{display:block;width:100%;max-width:440px;margin:auto;color:var(--ink,currentColor)}
 </style>
 <header><div class="brand"><i class="logo"></i>RITMO</div><button class="compact" id="tema" type="button" aria-pressed="false">Modo escuro</button><button class="compact" id="btPriv" aria-controls="extra">Privacidade</button></header>
-<aside id="versaoNova" class="painel" hidden></aside><div id="conflito" role="alert" class="painel" hidden></div><main id="fluxo"><p id="avisoLocal" role="alert" hidden></p><form id="form" novalidate=""><div class="row"><h2 id="etapa" tabindex="-1">Seu perfil</h2><button class="compact" type="button" id="limparPerfil" aria-haspopup="dialog">Limpar</button></div>
+<aside id="versaoNova" class="painel" hidden></aside><div id="conflito" role="alert" class="painel" hidden></div><main id="fluxo"><small id="estadoOffline"></small><div id="lembreteBackup" class="painel" hidden></div><p id="avisoLocal" role="alert" hidden></p><form id="form" novalidate=""><div class="row"><h2 id="etapa" tabindex="-1">Seu perfil</h2><button class="compact" type="button" id="limparPerfil" aria-haspopup="dialog">Limpar</button></div>
 <p class="intro">Preencha seus dados e confira as opções para montar seu plano.</p><div class="row fields"><label>Idade<input id="idade" inputmode="numeric" maxlength="64" placeholder="Anos"/></label><label>Sexo<select id="sexo"><option value="">Selecione</option><option value="M">Masculino</option><option value="F">Feminino</option></select></label></div>
 <div class="row fields"><label>Altura (m ou cm)<input id="altura" inputmode="decimal" maxlength="64" placeholder="1,70"/></label><label>Peso (kg)<input id="peso" inputmode="decimal" maxlength="64" placeholder="70,5"/></label></div>
 <label>Experiência<select id="nivel"><option value="1">Menos de 1 ano</option><option value="2">1 a 3 anos</option><option value="3">Mais de 3 anos</option></select></label>
@@ -1281,6 +1289,7 @@ function gerar(entrada, confirmar=true) {
     .split(" ")
     .map((dia, i) => ({ ...novo[posicao(i)], dia, letra: "ABCDEF"[posicao(i)] }));
 
+  proposta.forEach(restaurarCurto);
   proposta.forEach(prepararTrocas);
   proposta.forEach(respeitarPreferencias);
   proposta.forEach(aplicarCaminhada);
@@ -1331,7 +1340,8 @@ function gerar(entrada, confirmar=true) {
               ? "obesidade grau II"
               : "obesidade grau III";
   perfil = { idade, h, peso, sexo, imc, faixa, o };
-  agenda.forEach(s=>atualizarGasto(s,peso));
+  if(!agenda.some(s=>s.original))delete extras.curto;
+  agenda.forEach(s=>{atualizarGasto(s,peso);if(s.original)atualizarGasto(s.original,peso)});
   sincronizarMarcas();
   return true;
 }
@@ -1451,6 +1461,7 @@ function mostrar() {
   controlesSessao();
   painelSemana();
   painelHoje();
+  opcoesTempo(s);
   progresso();
   alimentacao();
 }
@@ -1476,7 +1487,7 @@ function tela(plano, move = true) {
   pararPausa();
   limparErro();
   $("resultado").hidden = !plano;
-  $("form").hidden = plano;
+  $("form").hidden = plano;atualizarAviso();
   $("fluxo").classList.toggle("pronto", plano);
   $("resultado").classList.toggle("entrar", plano);
   $("form").classList.toggle("entrar", !plano);
@@ -1653,14 +1664,15 @@ let perfil = null;
 
 // diario.js
 const taco82=[["Arroz, integral, cozido", 124.0, 2.6, 25.8, 1.0, 2.7], ["Arroz, integral, cru", 360.0, 7.3, 77.5, 1.9, 4.8], ["Arroz, tipo 1, cozido", 128.0, 2.5, 28.1, 0.2, 1.6], ["Arroz, tipo 1, cru", 358.0, 7.2, 78.8, 0.3, 1.6], ["Arroz, tipo 2, cozido", 130.0, 2.6, 28.2, 0.4, 1.1], ["Arroz, tipo 2, cru", 358.0, 7.2, 78.9, 0.3, 1.7], ["Aveia, flocos, crua", 394.0, 13.9, 66.6, 8.5, 9.1], ["Biscoito, doce, maisena", 443.0, 8.1, 75.2, 12.0, 2.1], ["Biscoito, doce, recheado com chocolate", 472.0, 6.4, 70.5, 19.6, 3.0], ["Biscoito, doce, recheado com morango", 471.0, 5.7, 71.0, 19.6, 1.5], ["Biscoito, doce, wafer, recheado de chocolate", 502.0, 5.6, 67.5, 24.7, 1.8], ["Biscoito, doce, wafer, recheado de morango", 513.0, 4.5, 67.4, 26.4, 0.8], ["Biscoito, salgado, cream cracker", 432.0, 10.1, 68.7, 14.4, 2.5], ["Bolo, mistura para", 419.0, 6.2, 84.7, 6.1, 1.7], ["Bolo, pronto, aipim", 324.0, 4.4, 47.9, 12.7, 0.7], ["Bolo, pronto, chocolate", 410.0, 6.2, 54.7, 18.5, 1.4], ["Bolo, pronto, coco", 333.0, 5.7, 52.3, 11.3, 1.1], ["Bolo, pronto, milho", 311.0, 4.8, 45.1, 12.4, 0.7], ["Canjica, branca, crua", 358.0, 7.2, 78.1, 1.0, 5.5], ["Canjica, com leite integral", 112.0, 2.4, 23.6, 1.2, 1.2], ["Cereais, milho, flocos, com sal", 370.0, 7.3, 80.8, 1.6, 5.3], ["Cereais, milho, flocos, sem sal", 363.0, 6.9, 80.4, 1.2, 1.8], ["Cereais, mingau, milho, infantil", 394.0, 6.4, 87.3, 1.1, 3.2], ["Cereais, mistura para vitamina, trigo, cevada e aveia", 381.0, 8.9, 81.6, 2.1, 5.0], ["Cereal matinal, milho", 365.0, 7.2, 83.8, 1.0, 4.1], ["Cereal matinal, milho, açúcar", 377.0, 4.7, 88.8, 0.7, 2.1], ["Creme de arroz, pó", 386.0, 7.0, 83.9, 1.2, 1.1], ["Creme de milho, pó", 333.0, 4.8, 86.1, 1.6, 3.7], ["Curau, milho verde", 78.0, 2.4, 13.9, 1.6, 0.5], ["Curau, milho verde, mistura para", 402.0, 2.2, 79.8, 13.4, 2.5], ["Farinha, de arroz, enriquecida", 363.0, 1.3, 85.5, 0.3, 0.6], ["Farinha, de centeio, integral", 336.0, 12.5, 73.3, 1.8, 15.5], ["Farinha, de milho, amarela", 351.0, 7.2, 79.1, 1.5, 5.5], ["Farinha, de rosca", 371.0, 11.4, 75.8, 1.5, 4.8], ["Farinha, de trigo", 360.0, 9.8, 75.1, 1.4, 2.3], ["Farinha, láctea, de cereais", 415.0, 11.9, 77.8, 5.8, 1.9], ["Lasanha, massa fresca, cozida", 164.0, 5.8, 32.5, 1.2, 1.6], ["Lasanha, massa fresca, crua", 220.0, 7.0, 45.1, 1.3, 1.6], ["Macarrão, instantâneo", 436.0, 8.8, 62.4, 17.2, 5.6], ["Macarrão, trigo, cru", 371.0, 10.0, 77.9, 1.3, 2.9], ["Macarrão, trigo, cru, com ovos", 371.0, 10.3, 76.6, 2.0, 2.3], ["Milho, amido, cru", 361.0, 0.6, 87.1, 0, 0.7], ["Milho, fubá, cru", 353.0, 7.2, 78.9, 1.9, 4.7], ["Milho, verde, cru", 138.0, 6.6, 28.6, 0.6, 3.9], ["Milho, verde, enlatado, drenado", 98.0, 3.2, 17.1, 2.4, 4.6], ["Mingau tradicional, pó", 373.0, 0.6, 89.3, 0.4, 0.9], ["Pamonha, barra para cozimento, pré-cozida", 171.0, 2.6, 30.7, 4.8, 2.4], ["Pão, aveia, forma", 343.0, 12.4, 59.6, 5.7, 6.0], ["Pão, de soja", 309.0, 11.3, 56.5, 3.6, 5.7], ["Pão, glúten, forma", 253.0, 12.0, 44.1, 2.7, 2.5], ["Pão, milho, forma", 292.0, 8.3, 56.4, 3.1, 4.3], ["Pão, trigo, forma, integral", 253.0, 9.4, 49.9, 3.7, 6.9], ["Pão, trigo, francês", 300.0, 8.0, 58.6, 3.1, 2.3], ["Pão, trigo, sovado", 311.0, 8.4, 61.5, 2.8, 2.4], ["Pastel, de carne, cru", 289.0, 10.7, 42.0, 8.8, 1.0], ["Pastel, de carne, frito", 388.0, 10.1, 43.8, 20.1, 1.0], ["Pastel, de queijo, cru", 308.0, 9.9, 45.9, 9.6, 1.1], ["Pastel, de queijo, frito", 422.0, 8.7, 48.1, 22.7, 0.9], ["Pastel, massa, crua", 310.0, 6.9, 57.4, 5.5, 1.4], ["Pastel, massa, frita", 570.0, 6.0, 49.3, 40.9, 1.3], ["Pipoca, com óleo de soja, sem sal", 448.0, 9.9, 70.3, 15.9, 14.3], ["Polenta, pré-cozida", 103.0, 2.3, 23.3, 0.3, 2.4], ["Torrada, pão francês", 377.0, 10.5, 74.6, 3.3, 3.4], ["Abóbora, cabotian, cozida", 48.0, 1.4, 10.8, 0.7, 2.5], ["Abóbora, cabotian, crua", 39.0, 1.7, 8.4, 0.5, 2.2], ["Abóbora, menina brasileira, crua", 14.0, 0.6, 3.3, 0, 1.2], ["Abóbora, moranga, crua", 12.0, 1.0, 2.7, 0.1, 1.7], ["Abóbora, moranga, refogada", 29.0, 0.4, 6.0, 0.8, 1.5], ["Abobora, pescoço, crua", 24.0, 0.7, 6.1, 0.1, 2.3], ["Abobrinha, italiana, cozida", 15.0, 1.1, 3.0, 0.2, 1.6], ["Abobrinha, italiana, crua", 19.0, 1.1, 4.3, 0.1, 1.4], ["Abobrinha, italiana, refogada", 24.0, 1.1, 4.2, 0.8, 1.4], ["Abobrinha, paulista, crua", 31.0, 0.6, 7.9, 0.1, 2.6], ["Acelga, crua", 21.0, 1.4, 4.6, 0.1, 1.1], ["Agrião, cru", 17.0, 2.7, 2.3, 0.2, 2.1], ["Aipo, cru", 19.0, 0.8, 4.3, 0.1, 1.0], ["Alface, americana, crua", 9.0, 0.6, 1.7, 0.1, 1.0], ["Alface, crespa, crua", 11.0, 1.3, 1.7, 0.2, 1.8], ["Alface, lisa, crua", 14.0, 1.7, 2.4, 0.1, 2.3], ["Alface, roxa, crua", 13.0, 0.9, 2.5, 0.2, 2.0], ["Alfavaca, crua", 29.0, 2.7, 5.2, 0.5, 4.1], ["Alho, cru", 113.0, 7.0, 23.9, 0.2, 4.3], ["Alho-poró, cru", 32.0, 1.4, 6.9, 0.1, 2.5], ["Almeirão, cru", 18.0, 1.8, 3.3, 0.2, 2.6], ["Almeirão, refogado", 65.0, 1.7, 5.7, 4.8, 3.4], ["Batata, baroa, cozida", 80.0, 0.9, 18.9, 0.2, 1.8], ["Batata, baroa, crua", 101.0, 1.0, 24.0, 0.2, 2.1], ["Batata, doce, cozida", 77.0, 0.6, 18.4, 0.1, 2.2], ["Batata, doce, crua", 118.0, 1.3, 28.2, 0.1, 2.6], ["Batata, frita, tipo chips, industrializada", 543.0, 5.6, 51.2, 36.6, 2.5], ["Batata, inglesa, cozida", 52.0, 1.2, 11.9, 0, 1.3], ["Batata, inglesa, crua", 64.0, 1.8, 14.7, 0, 1.2], ["Batata, inglesa, frita", 267.0, 5.0, 35.6, 13.1, 8.1], ["Batata, inglesa, sauté", 68.0, 1.3, 14.1, 0.9, 1.4], ["Berinjela, cozida", 19.0, 0.7, 4.5, 0.1, 2.5], ["Berinjela, crua", 20.0, 1.2, 4.4, 0.1, 2.9], ["Beterraba, cozida", 32.0, 1.3, 7.2, 0.1, 1.9], ["Beterraba, crua", 49.0, 1.9, 11.1, 0.1, 3.4], ["Biscoito, polvilho doce", 438.0, 1.3, 80.5, 12.2, 1.2], ["Brócolis, cozido", 25.0, 2.1, 4.4, 0.5, 3.4], ["Brócolis, cru", 25.0, 3.6, 4.0, 0.3, 2.9], ["Cará, cozido", 78.0, 1.5, 18.9, 0.1, 2.6], ["Cará, cru", 96.0, 2.3, 23.0, 0.1, 7.3], ["Caruru, cru", 34.0, 3.2, 6.0, 0.6, 4.5], ["Catalonha, crua", 24.0, 1.9, 4.8, 0.3, 2.0], ["Catalonha, refogada", 63.0, 2.0, 4.8, 4.8, 3.7], ["Cebola, crua", 39.0, 1.7, 8.9, 0.1, 2.2], ["Cebolinha, crua", 20.0, 1.9, 3.4, 0.4, 3.6], ["Cenoura, cozida", 30.0, 0.8, 6.7, 0.2, 2.6], ["Cenoura, crua", 34.0, 1.3, 7.7, 0.2, 3.2], ["Chicória, crua", 14.0, 1.1, 2.9, 0.1, 2.2], ["Chuchu, cozido", 19.0, 0.4, 4.8, 0, 1.0], ["Chuchu, cru", 17.0, 0.7, 4.1, 0.1, 1.3], ["Coentro, folhas desidratadas", 309.0, 20.9, 48.0, 10.4, 37.3], ["Couve, manteiga, crua", 27.0, 2.9, 4.3, 0.5, 3.1], ["Couve, manteiga, refogada", 90.0, 1.7, 8.7, 6.6, 5.7], ["Couve-flor, crua", 23.0, 1.9, 4.5, 0.2, 2.4], ["Couve-flor, cozida", 19.0, 1.2, 3.9, 0.3, 2.1], ["Espinafre, Nova Zelândia, cru", 16.0, 2.0, 2.6, 0.2, 2.1], ["Espinafre, Nova Zelândia, refogado", 67.0, 2.7, 4.2, 5.4, 2.5], ["Farinha, de mandioca, crua", 361.0, 1.6, 87.9, 0.3, 6.4], ["Farinha, de mandioca, torrada", 365.0, 1.2, 89.2, 0.3, 6.5], ["Farinha, de puba", 360.0, 1.6, 87.3, 0.5, 4.2], ["Fécula, de mandioca", 331.0, 0.5, 81.1, 0.3, 0.6], ["Feijão, broto, cru", 39.0, 4.2, 7.8, 0.1, 2.0], ["Inhame, cru", 97.0, 2.1, 23.2, 0.2, 1.7], ["Jiló, cru", 27.0, 1.4, 6.2, 0.2, 4.8], ["Jurubeba, crua", 126.0, 4.4, 23.1, 3.9, 23.9], ["Mandioca, cozida", 125.0, 0.6, 30.1, 0.3, 1.6], ["Mandioca, crua", 151.0, 1.1, 36.2, 0.3, 1.9], ["Mandioca, farofa, temperada", 406.0, 2.1, 80.3, 9.1, 7.8], ["Mandioca, frita", 300.0, 1.4, 50.3, 11.2, 1.9], ["Manjericão, cru", 21.0, 2.0, 3.6, 0.4, 3.3], ["Maxixe, cru", 14.0, 1.4, 2.7, 0.1, 2.2], ["Mostarda, folha, crua", 18.0, 2.1, 3.2, 0.2, 1.9], ["Nhoque, batata, cozido", 181.0, 5.9, 36.8, 1.9, 1.8], ["Nabo, cru", 18.0, 1.2, 4.1, 0.1, 2.6], ["Palmito, juçara, em conserva", 23.0, 1.8, 4.3, 0.4, 3.2], ["Palmito, pupunha, em conserva", 29.0, 2.5, 5.5, 0.5, 2.6], ["Pão, de queijo, assado", 363.0, 5.1, 34.2, 24.6, 0.6], ["Pão, de queijo, cru", 295.0, 3.6, 38.5, 14.0, 1.0], ["Pepino, cru", 10.0, 0.9, 2.0, 0, 1.1], ["Pimentão, amarelo, cru", 28.0, 1.2, 6.0, 0.4, 1.9], ["Pimentão, verde, cru", 21.0, 1.1, 4.9, 0.2, 2.6], ["Pimentão, vermelho, cru", 23.0, 1.0, 5.5, 0.1, 1.6], ["Polvilho, doce", 351.0, 0.4, 86.8, 0, 0.2], ["Quiabo, cru", 30.0, 1.9, 6.4, 0.3, 4.6], ["Rabanete, cru", 14.0, 1.4, 2.7, 0.1, 2.2], ["Repolho, branco, cru", 17.0, 0.9, 3.9, 0.1, 1.9], ["Repolho, roxo, cru", 31.0, 1.9, 7.2, 0.1, 2.0], ["Repolho, roxo, refogado", 42.0, 1.8, 7.6, 1.2, 1.8], ["Rúcula, crua", 13.0, 1.8, 2.2, 0.1, 1.7], ["Salsa, crua", 33.0, 3.3, 5.7, 0.6, 1.9], ["Seleta de legumes, enlatada", 57.0, 3.4, 12.7, 0.4, 3.1], ["Serralha, crua", 30.0, 2.7, 4.9, 0.7, 3.5], ["Taioba, crua", 34.0, 2.9, 5.4, 0.9, 4.5], ["Tomate, com semente, cru", 15.0, 1.1, 3.1, 0.2, 1.2], ["Tomate, extrato", 61.0, 2.4, 15.0, 0.2, 2.8], ["Tomate, molho industrializado", 38.0, 1.4, 7.7, 0.9, 3.1], ["Tomate, purê", 28.0, 1.4, 6.9, 0, 1.0], ["Tomate, salada", 21.0, 0.8, 5.1, 0, 2.3], ["Vagem, crua", 25.0, 1.8, 5.3, 0.2, 2.4], ["Abacate, cru", 96.0, 1.2, 6.0, 8.4, 6.3], ["Abacaxi, cru", 48.0, 0.9, 12.3, 0.1, 1.0], ["Abacaxi, polpa, congelada", 31.0, 0.5, 7.8, 0.1, 0.3], ["Abiu, cru", 62.0, 0.8, 14.9, 0.7, 1.7], ["Açaí, polpa, com xarope de guaraná e glucose", 110.0, 0.7, 21.5, 3.7, 1.7], ["Açaí, polpa, congelada", 58.0, 0.8, 6.2, 3.9, 2.6], ["Acerola, crua", 33.0, 0.9, 8.0, 0.2, 1.5], ["Acerola, polpa, congelada", 22.0, 0.6, 5.5, 0, 0.7], ["Ameixa, calda, enlatada", 183.0, 0.4, 46.9, 0, 0.5], ["Ameixa, crua", 53.0, 0.8, 13.9, 0, 2.4], ["Ameixa, em calda, enlatada, drenada", 177.0, 1.0, 47.7, 0.3, 4.5], ["Atemóia, crua", 97.0, 1.0, 25.3, 0.3, 2.1], ["Banana, da terra, crua", 128.0, 1.4, 33.7, 0.2, 1.5], ["Banana, doce em barra", 280.0, 2.2, 75.7, 0.1, 3.8], ["Banana, figo, crua", 105.0, 1.1, 27.8, 0.1, 2.8], ["Banana, maçã, crua", 87.0, 1.8, 22.3, 0.1, 2.6], ["Banana, nanica, crua", 92.0, 1.4, 23.8, 0.1, 1.9], ["Banana, ouro, crua", 112.0, 1.5, 29.3, 0.2, 2.0], ["Banana, pacova, crua", 78.0, 1.2, 20.3, 0.1, 2.0], ["Banana, prata, crua", 98.0, 1.3, 26.0, 0.1, 2.0], ["Cacau, cru", 74.0, 1.0, 19.4, 0.1, 2.2], ["Cajá-Manga, cru", 46.0, 1.3, 11.4, 0, 2.6], ["Cajá, polpa, congelada", 26.0, 0.6, 6.4, 0.2, 1.4], ["Caju, cru", 43.0, 1.0, 10.3, 0.3, 1.7], ["Caju, polpa, congelada", 37.0, 0.5, 9.4, 0.2, 0.8], ["Caju, suco concentrado, envasado", 45.0, 0.4, 10.7, 0.2, 0.6], ["Caqui, chocolate, cru", 71.0, 0.4, 19.3, 0.1, 6.5], ["Carambola, crua", 46.0, 0.9, 11.5, 0.2, 2.0], ["Ciriguela, crua", 76.0, 1.4, 18.9, 0.4, 3.9], ["Cupuaçu, cru", 49.0, 1.2, 10.4, 1.0, 3.1], ["Cupuaçu, polpa, congelada", 49.0, 0.8, 11.4, 0.6, 1.6], ["Figo, cru", 41.0, 1.0, 10.2, 0.2, 1.8], ["Figo, enlatado, em calda", 184.0, 0.6, 50.3, 0.2, 2.0], ["Fruta-pão, crua", 67.0, 1.1, 17.2, 0.2, 5.5], ["Goiaba, branca, com casca, crua", 52.0, 0.9, 12.4, 0.5, 6.3], ["Goiaba, doce em pasta", 269.0, 0.6, 74.1, 0.0, 3.7], ["Goiaba, doce, cascão", 286.0, 0.4, 78.7, 0.1, 4.4], ["Goiaba, vermelha, com casca, crua", 54.0, 1.1, 13.0, 0.4, 6.2], ["Graviola, crua", 62.0, 0.8, 15.8, 0.2, 1.9], ["Graviola, polpa, congelada", 38.0, 0.6, 9.8, 0.1, 1.2], ["Jabuticaba, crua", 58.0, 0.6, 15.3, 0.1, 2.3], ["Jaca, crua", 88.0, 1.4, 22.5, 0.3, 2.4], ["Jambo, cru", 27.0, 0.9, 6.5, 0.1, 5.1], ["Jamelão, cru", 41.0, 0.5, 10.6, 0.1, 1.8], ["Kiwi, cru", 51.0, 1.3, 11.5, 0.6, 2.7], ["Laranja, baía, crua", 45.0, 1.0, 11.5, 0.1, 1.1], ["Laranja, baía, suco", 37.0, 0.7, 8.7, 0, 0], ["Laranja, da terra, crua", 51.0, 1.1, 12.9, 0.2, 4.0], ["Laranja, da terra, suco", 41.0, 0.7, 9.6, 0.1, 1.0], ["Laranja, lima, crua", 46.0, 1.1, 11.5, 0.1, 1.8], ["Laranja, lima, suco", 39.0, 0.7, 9.2, 0.1, 0.4], ["Laranja, pêra, crua", 37.0, 1.0, 8.9, 0.1, 0.8], ["Laranja, pêra, suco", 33.0, 0.7, 7.6, 0.1, 0], ["Laranja, valência, crua", 46.0, 0.8, 11.7, 0.2, 1.7], ["Laranja, valência, suco", 36.0, 0.5, 8.6, 0.1, 0.4], ["Limão, cravo, suco", 14.0, 0.3, 5.2, 0, 0], ["Limão, galego, suco", 22.0, 0.6, 7.3, 0.1, 0], ["Limão, tahiti, cru", 32.0, 0.9, 11.1, 0.1, 1.2], ["Maçã, Argentina, com casca, crua", 63.0, 0.2, 16.6, 0.2, 2.0], ["Maçã, Fuji, com casca, crua", 56.0, 0.3, 15.2, 0, 1.3], ["Macaúba, crua", 404.0, 2.1, 13.9, 40.7, 13.4], ["Mamão, doce em calda, drenado", 196.0, 0.2, 54.0, 0.1, 1.3], ["Mamão, Formosa, cru", 45.0, 0.8, 11.6, 0.1, 1.8], ["Mamão, Papaia, cru", 40.0, 0.5, 10.4, 0.1, 1.0], ["Mamão verde, doce em calda, drenado", 209.0, 0.3, 57.6, 0.1, 1.2], ["Manga, Haden, crua", 64.0, 0.4, 16.7, 0.3, 1.6], ["Manga, Palmer, crua", 72.0, 0.4, 19.4, 0.2, 1.6], ["Manga, polpa, congelada", 48.0, 0.4, 12.5, 0.2, 1.1], ["Manga, Tommy Atkins, crua", 51.0, 0.9, 12.8, 0.2, 2.1], ["Maracujá, cru", 68.0, 2.0, 12.3, 2.1, 1.1], ["Maracujá, polpa, congelada", 39.0, 0.8, 9.6, 0.2, 0.5], ["Maracujá, suco concentrado, envasado", 42.0, 0.8, 9.6, 0.2, 0.4], ["Melancia, crua", 33.0, 0.9, 8.1, 0, 0.1], ["Melão, cru", 29.0, 0.7, 7.5, 0, 0.3], ["Mexerica, Murcote, crua", 58.0, 0.9, 14.9, 0.1, 3.1], ["Mexerica, Rio, crua", 37.0, 0.7, 9.3, 0.1, 2.7], ["Morango, cru", 30.0, 0.9, 6.8, 0.3, 1.7], ["Nêspera, crua", 43.0, 0.3, 11.5, 0, 3.0], ["Pequi, cru", 205.0, 2.3, 13.0, 18.0, 19.0], ["Pêra, Park, crua", 61.0, 0.2, 16.1, 0.2, 3.0], ["Pêra, Williams, crua", 53.0, 0.6, 14.0, 0.1, 3.0], ["Pêssego, Aurora, cru", 36.0, 0.8, 9.3, 0, 1.4], ["Pêssego, enlatado, em calda", 63.0, 0.7, 16.9, 0, 1.0], ["Pinha, crua", 88.0, 1.5, 22.4, 0.3, 3.4], ["Pitanga, crua", 41.0, 0.9, 10.2, 0.2, 3.2], ["Pitanga, polpa, congelada", 19.0, 0.3, 4.8, 0.1, 0.7], ["Romã, crua", 56.0, 0.4, 15.1, 0, 0.4], ["Tamarindo, cru", 276.0, 3.2, 72.5, 0.5, 6.4], ["Tangerina, Poncã, crua", 38.0, 0.8, 9.6, 0.1, 0.9], ["Tangerina, Poncã, suco", 36.0, 0.5, 8.8, 0, 0], ["Tucumã, cru", 262.0, 2.1, 26.5, 19.1, 12.7], ["Umbu, cru", 37.0, 0.8, 9.4, 0, 2.0], ["Umbu, polpa, congelada", 34.0, 0.5, 8.8, 0.1, 1.3], ["Uva, Itália, crua", 53.0, 0.7, 13.6, 0.2, 0.9], ["Uva, Rubi, crua", 49.0, 0.6, 12.7, 0.2, 0.9], ["Uva, suco concentrado, envasado", 58.0, 0, 14.7, 0, 0.2], ["Azeite, de dendê", 884.0, 0, 0, 100.0, 0], ["Azeite, de oliva, extra virgem", 884.0, 0, 0, 100.0, 0], ["Manteiga, com sal", 726.0, 0.4, 0.1, 82.4, 0], ["Manteiga, sem sal", 758.0, 0.4, 0.0, 86.0, 0], ["Margarina, com óleo hidrogenado, com sal (65% de lipídeos)", 596.0, 0, 0.0, 67.4, 0], ["Margarina, com óleo hidrogenado, sem sal (80% de lipídeos)", 723.0, 0, 0.0, 81.7, 0], ["Margarina, com óleo interesterificado, com sal (65%de lipídeos)", 594.0, 0, 0.0, 67.2, 0], ["Margarina, com óleo interesterificado, sem sal (65% de lipídeos)", 593.0, 0, 0.0, 67.1, 0], ["Óleo, de babaçu", 884.0, 0, 0, 100.0, 0], ["Óleo, de canola", 884.0, 0, 0, 100.0, 0], ["Óleo, de girassol", 884.0, 0, 0, 100.0, 0], ["Óleo, de milho", 884.0, 0, 0, 100.0, 0], ["Óleo, de pequi", 884.0, 0, 0, 100.0, 0], ["Óleo, de soja", 884.0, 0, 0, 100.0, 0], ["Abadejo, filé, congelado, assado", 112.0, 23.5, 0.0, 1.2, 0], ["Abadejo, filé, congelado,cozido", 91.0, 19.3, 0.0, 0.9, 0], ["Abadejo, filé, congelado, cru", 59.0, 13.1, 0.0, 0.4, 0], ["Abadejo, filé, congelado, grelhado", 130.0, 27.6, 0.0, 1.3, 0], ["Atum, conserva em óleo", 166.0, 26.2, 0.0, 6.0, 0], ["Atum, fresco, cru", 118.0, 25.7, 0.0, 0.9, 0], ["Bacalhau, salgado, cru", 136.0, 29.0, 0.0, 1.3, 0], ["Bacalhau, salgado, refogado", 140.0, 24.0, 1.2, 3.6, null], ["Cação, posta, com farinha de trigo, frita", 208.0, 25.0, 3.1, 10.0, 0.5], ["Cação, posta, cozida", 116.0, 25.6, 0.0, 0.7, 0], ["Cação, posta, crua", 83.0, 17.9, 0.0, 0.8, 0], ["Camarão, Rio Grande, grande, cozido", 90.0, 19.0, 0.0, 1.0, 0], ["Camarão, Rio Grande, grande, cru", 47.0, 10.0, 0.0, 0.5, 0], ["Camarão, Sete Barbas, sem cabeça, com casca, frito", 231.0, 18.4, 2.9, 15.6, 0], ["Caranguejo, cozido", 83.0, 18.5, 0.0, 0.4, 0], ["Corimba, cru", 128.0, 17.4, 0.0, 6.0, 0], ["Corimbatá, assado", 261.0, 19.9, 0.0, 19.6, 0], ["Corimbatá, cozido", 239.0, 20.1, 0.0, 16.9, 0], ["Corvina de água doce, crua", 101.0, 18.9, 0.0, 2.2, 0], ["Corvina do mar, crua", 94.0, 18.6, 0.0, 1.6, 0], ["Corvina grande, assada", 147.0, 26.8, 0.0, 3.6, 0], ["Corvina grande, cozida", 100.0, 23.4, 0.0, 2.6, 0], ["Dourada de água doce, fresca", 131.0, 18.8, 0.0, 5.6, 0], ["Lambari, congelado, cru", 131.0, 16.8, 0.0, 6.5, 0], ["Lambari, congelado, frito", 327.0, 28.4, 0.0, 22.8, 0], ["Lambari, fresco, cru", 152.0, 15.7, 0.0, 9.4, 0], ["Manjuba, com farinha de trigo, frita", 344.0, 23.5, 10.2, 22.6, 0.4], ["Manjuba, frita", 349.0, 30.1, 0.0, 24.5, 0], ["Merluza, filé, assado", 122.0, 26.6, 0.0, 0.9, 0], ["Merluza, filé, cru", 89.0, 16.6, 0.0, 2.0, 0], ["Merluza, filé, frito", 192.0, 26.9, 0.0, 8.5, 0], ["Pescada, branca, crua", 111.0, 16.3, 0.0, 4.6, 0], ["Pescada, branca, frita", 223.0, 27.4, 0.0, 11.8, 0], ["Pescada, filé, com farinha de trigo, frito", 283.0, 21.4, 5.0, 19.1, 0], ["Pescada, filé, cru", 107.0, 16.7, 0.0, 4.0, 0], ["Pescada, filé, frito", 154.0, 28.6, 0.0, 3.6, 0], ["Pescada, filé, molho escabeche", 142.0, 11.8, 5.0, 8.0, 0.8], ["Pescadinha, crua", 76.0, 15.5, 0.0, 1.1, 0], ["Pintado, assado", 192.0, 36.5, 0.0, 4.0, 0], ["Pintado, cru", 91.0, 18.6, 0.0, 1.3, 0], ["Pintado, grelhado", 152.0, 30.8, 0.0, 2.3, 0], ["Porquinho, cru", 93.0, 20.5, 0.0, 0.6, 0], ["Salmão, filé, com pele, fresco, grelhado", 229.0, 23.9, 0.0, 14.0, 0], ["Salmão, sem pele, fresco, cru", 170.0, 19.3, 0.0, 9.7, 0], ["Salmão, sem pele, fresco, grelhado", 243.0, 26.1, 0.0, 14.5, 0], ["Sardinha, assada", 164.0, 32.2, 0.0, 3.0, 0], ["Sardinha, conserva em óleo", 285.0, 15.9, 0.0, 24.0, 0], ["Sardinha, frita", 257.0, 33.4, 0.0, 12.7, 0], ["Sardinha, inteira, crua", 114.0, 21.1, 0.0, 2.7, 0], ["Tucunaré, filé, congelado, cru", 88.0, 18.0, 0.0, 1.2, 0], ["Apresuntado", 129.0, 13.5, 2.9, 6.7, 0], ["Caldo de carne, tablete", 241.0, 7.8, 15.1, 16.6, 0.6], ["Caldo de galinha, tablete", 251.0, 6.3, 10.6, 20.4, 11.8], ["Carne, bovina, acém, moído, cozido", 212.0, 26.7, 0.0, 10.9, 0], ["Carne, bovina, acém, moído, cru", 137.0, 19.4, 0.0, 5.9, 0], ["Carne, bovina, acém, sem gordura, cozido", 215.0, 27.3, 0.0, 10.9, 0], ["Carne, bovina, acém, sem gordura, cru", 144.0, 20.8, 0.0, 6.1, 0], ["Carne, bovina, almôndegas, cruas", 189.0, 12.3, 9.8, 11.2, null], ["Carne, bovina, almôndegas, fritas", 272.0, 18.2, 14.3, 15.8, null], ["Carne, bovina, bucho, cozido", 133.0, 21.6, 0.0, 4.5, 0], ["Carne, bovina, bucho, cru", 137.0, 20.5, 0.0, 5.5, 0], ["Carne, bovina, capa de contra-filé, com gordura, crua", 217.0, 19.2, 0.0, 15.0, 0], ["Carne, bovina, capa de contra-filé, com gordura, grelhada", 312.0, 30.7, 0.0, 20.0, 0], ["Carne, bovina, capa de contra-filé, sem gordura, crua", 131.0, 21.5, 0.0, 4.3, 0], ["Carne, bovina, capa de contra-filé, sem gordura, grelhada", 239.0, 35.1, 0.0, 10.0, 0], ["Carne, bovina, charque, cozido", 263.0, 36.4, 0.0, 11.9, 0], ["Carne, bovina, charque, cru", 249.0, 22.7, 0.0, 16.8, 0], ["Carne, bovina, contra-filé, à milanesa", 352.0, 20.6, 12.2, 24.0, 0.4], ["Carne, bovina, contra-filé de costela, cru", 202.0, 19.8, 0.0, 13.1, 0], ["Carne, bovina, contra-filé de costela, grelhado", 275.0, 29.9, 0.0, 16.3, 0], ["Carne, bovina, contra-filé, com gordura, cru", 206.0, 21.2, 0.0, 12.8, 0], ["Carne, bovina, contra-filé, com gordura, grelhado", 278.0, 32.4, 0.0, 15.5, 0], ["Carne, bovina, contra-filé, sem gordura, cru", 157.0, 24.0, 0.0, 6.0, 0], ["Carne, bovina, contra-filé, sem gordura, grelhado", 194.0, 35.9, 0.0, 4.5, 0], ["Carne, bovina, costela, assada", 373.0, 28.8, 0.0, 27.7, 0], ["Carne, bovina, costela, crua", 358.0, 16.7, 0.0, 31.8, 0], ["Carne, bovina, coxão duro, sem gordura, cozido", 217.0, 31.9, 0.0, 8.9, 0], ["Carne, bovina, coxão duro, sem gordura, cru", 148.0, 21.5, 0.0, 6.2, 0], ["Carne, bovina, coxão mole, sem gordura, cozido", 219.0, 32.4, 0.0, 8.9, 0], ["Carne, bovina, coxão mole, sem gordura, cru", 169.0, 21.2, 0.0, 8.7, 0], ["Carne, bovina, cupim, assado", 330.0, 28.6, 0.0, 23.0, 0], ["Carne, bovina, cupim, cru", 221.0, 19.5, 0.0, 15.3, 0], ["Carne, bovina, fígado, cru", 141.0, 20.7, 1.1, 5.4, 0], ["Carne, bovina, fígado, grelhado", 225.0, 29.9, 4.2, 9.0, 0], ["Carne, bovina, filé mingnon, sem gordura, cru", 143.0, 21.6, 0.0, 5.6, 0], ["Carne, bovina, filé mingnon, sem gordura, grelhado", 220.0, 32.8, 0.0, 8.8, 0], ["Carne, bovina, flanco, sem gordura, cozido", 196.0, 29.4, 0.0, 7.8, 0], ["Carne, bovina, flanco, sem gordura, cru", 141.0, 20.0, 0.0, 6.2, 0], ["Carne, bovina, fraldinha, com gordura, cozida", 338.0, 24.2, 0.0, 26.0, 0], ["Carne, bovina, fraldinha, com gordura, crua", 221.0, 17.6, 0.0, 16.1, 0], ["Carne, bovina, lagarto, cozido", 222.0, 32.9, 0.0, 9.1, 0], ["Carne, bovina, lagarto, cru", 135.0, 20.5, 0.0, 5.2, 0], ["Carne, bovina, língua, cozida", 315.0, 21.4, 0.0, 24.8, 0], ["Carne, bovina, língua, crua", 215.0, 17.1, 0.0, 15.8, 0], ["Carne, bovina, maminha, crua", 153.0, 20.9, 0.0, 7.0, 0], ["Carne, bovina, maminha, grelhada", 153.0, 30.7, 0.0, 2.4, 0], ["Carne, bovina, miolo de alcatra, sem gordura, cru", 163.0, 21.6, 0.0, 7.8, 0], ["Carne, bovina, miolo de alcatra, sem gordura, grelhado", 241.0, 31.9, 0.0, 11.6, 0], ["Carne, bovina, músculo, sem gordura, cozido", 194.0, 31.2, 0.0, 6.7, 0], ["Carne, bovina, músculo, sem gordura, cru", 142.0, 21.6, 0.0, 5.5, 0], ["Carne, bovina, paleta, com gordura, crua", 159.0, 21.4, 0.0, 7.5, 0], ["Carne, bovina, paleta, sem gordura, cozida", 194.0, 29.7, 0.0, 7.4, 0], ["Carne, bovina, paleta, sem gordura, crua", 141.0, 21.0, 0.0, 5.7, 0], ["Carne, bovina, patinho, sem gordura, cru", 133.0, 21.7, 0.0, 4.5, 0], ["Carne, bovina, patinho, sem gordura, grelhado", 219.0, 35.9, 0.0, 7.3, 0], ["Carne, bovina, peito, sem gordura, cozido", 338.0, 22.2, 0.0, 27.0, 0], ["Carne, bovina, peito, sem gordura, cru", 259.0, 17.6, 0.0, 20.4, 0], ["Carne, bovina, picanha, com gordura, crua", 213.0, 18.8, 0.0, 14.7, 0], ["Carne, bovina, picanha, com gordura, grelhada", 289.0, 26.4, 0.0, 19.5, 0], ["Carne, bovina, picanha, sem gordura, crua", 134.0, 21.3, 0.0, 4.7, 0], ["Carne, bovina, picanha, sem gordura, grelhada", 238.0, 31.9, 0.0, 11.3, 0], ["Carne, bovina, seca, cozida", 313.0, 26.9, 0.0, 21.9, 0], ["Carne, bovina, seca, crua", 313.0, 19.7, 0.0, 25.4, 0], ["Coxinha de frango, frita", 283.0, 9.6, 34.5, 11.8, 5.0], ["Croquete, de carne, cru", 246.0, 12.0, 13.9, 15.6, null], ["Croquete, de carne, frito", 347.0, 16.9, 18.1, 22.7, null], ["Empada de frango, pré-cozida, assada", 358.0, 6.9, 47.5, 15.6, 2.2], ["Empada, de frango, pré-cozida", 377.0, 7.3, 35.5, 22.9, 2.2], ["Frango, asa, com pele, crua", 213.0, 18.1, 0.0, 15.1, 0], ["Frango, caipira, inteiro, com pele, cozido", 243.0, 23.9, 0.0, 15.6, 0], ["Frango, caipira, inteiro, sem pele, cozido", 196.0, 29.6, 0.0, 7.7, 0], ["Frango, coração, cru", 222.0, 12.6, 0.0, 18.6, 0], ["Frango, coração, grelhado", 207.0, 22.4, 0.6, 12.1, 0], ["Frango, coxa, com pele, assada", 215.0, 28.5, 0.1, 10.4, 0], ["Frango, coxa, com pele, crua", 161.0, 17.1, 0.0, 9.8, 0], ["Frango, coxa, sem pele, cozida", 167.0, 26.9, 0.0, 5.8, 0], ["Frango, coxa, sem pele, crua", 120.0, 17.8, 0.0, 4.9, 0], ["Frango, fígado, cru", 106.0, 17.6, 0.0, 3.5, 0], ["Frango, filé, à milanesa", 221.0, 28.5, 7.5, 7.8, 1.1], ["Frango, inteiro, com pele, cru", 226.0, 16.4, 0.0, 17.3, 0], ["Frango, inteiro, sem pele, assado", 187.0, 28.0, 0.0, 7.5, 0], ["Frango, inteiro, sem pele, cozido", 170.0, 25.0, 0.0, 7.1, 0], ["Frango, inteiro, sem pele, cru", 129.0, 20.6, 0.0, 4.6, 0], ["Frango, peito, com pele, assado", 212.0, 33.4, 0.0, 7.6, 0], ["Frango, peito, com pele, cru", 149.0, 20.8, 0.0, 6.7, 0], ["Frango, peito, sem pele, cozido", 163.0, 31.5, 0.0, 3.2, 0], ["Frango, peito, sem pele, cru", 119.0, 21.5, 0.0, 3.0, 0], ["Frango, peito, sem pele, grelhado", 159.0, 32.0, 0.0, 2.5, 0], ["Frango, sobrecoxa, com pele, assada", 260.0, 28.7, 0.0, 15.2, 0], ["Frango, sobrecoxa, com pele, crua", 255.0, 15.5, 0.0, 20.9, 0], ["Frango, sobrecoxa, sem pele, assada", 233.0, 29.2, 0.0, 12.0, 0], ["Frango, sobrecoxa, sem pele, crua", 162.0, 17.6, 0.0, 9.6, 0], ["Hambúrguer, bovino, cru", 215.0, 13.2, 4.2, 16.2, null], ["Hambúrguer, bovino, frito", 258.0, 20.0, 6.3, 17.0, null], ["Hambúrguer, bovino, grelhado", 210.0, 13.2, 11.3, 12.4, null], ["Lingüiça, frango, crua", 218.0, 14.2, 0.0, 17.4, 0], ["Lingüiça, frango, frita", 245.0, 18.3, 0.0, 18.5, 0], ["Lingüiça, frango, grelhada", 244.0, 18.2, 0.0, 18.4, 0], ["Lingüiça, porco, crua", 227.0, 16.1, 0.0, 17.6, 0], ["Lingüiça, porco, frita", 280.0, 20.5, 0.0, 21.3, 0], ["Lingüiça, porco, grelhada", 296.0, 23.2, 0.0, 21.9, 0], ["Mortadela", 269.0, 12.0, 5.8, 21.6, 0], ["Peru, congelado, assado", 163.0, 26.2, 0.0, 5.7, 0], ["Peru, congelado, cru", 94.0, 18.1, 0.0, 1.8, 0], ["Porco, bisteca, crua", 164.0, 21.5, 0.0, 8.0, 0], ["Porco, bisteca, frita", 311.0, 33.7, 0.0, 18.5, 0], ["Porco, bisteca, grelhada", 280.0, 28.9, 0.0, 17.4, 0], ["Porco, costela, assada", 402.0, 30.2, 0.0, 30.3, 0], ["Porco, costela, crua", 256.0, 18.0, 0.0, 19.8, 0], ["Porco, lombo, assado", 210.0, 35.7, 0.0, 6.4, 0], ["Porco, lombo, cru", 176.0, 22.6, 0.0, 8.8, 0], ["Porco, orelha, salgada, crua", 258.0, 18.5, 0.0, 19.9, 0], ["Porco, pernil, assado", 262.0, 32.1, 0.0, 13.9, 0], ["Porco, pernil, cru", 186.0, 20.1, 0.0, 11.1, 0], ["Porco, rabo, salgado, cru", 377.0, 15.6, 0.0, 34.5, 0], ["Presunto, com capa de gordura", 128.0, 14.4, 1.4, 6.8, 0], ["Presunto, sem capa de gordura", 94.0, 14.3, 2.1, 2.7, 0], ["Quibe, assado", 136.0, 14.6, 12.9, 2.7, 1.9], ["Quibe, cru", 109.0, 12.4, 10.8, 1.7, 1.6], ["Quibe, frito", 254.0, 14.9, 12.3, 15.8, null], ["Salame", 398.0, 25.8, 2.9, 30.6, 0], ["Toucinho, cru", 593.0, 11.5, 0.0, 60.3, 0], ["Toucinho, frito", 697.0, 27.3, 0.0, 64.3, 0], ["Bebida láctea, pêssego", 55.0, 2.1, 7.6, 1.9, 0.3], ["Creme de Leite", 221.0, 1.5, 4.5, 22.5, 0], ["Iogurte, natural", 51.0, 4.1, 1.9, 3.0, 0], ["Iogurte, natural, desnatado", 41.0, 3.8, 5.8, 0.3, 0], ["Iogurte, sabor abacaxi", null, null, null, null, null], ["Iogurte, sabor morango", 70.0, 2.7, 9.7, 2.3, 0.2], ["Iogurte, sabor pêssego", 68.0, 2.5, 9.4, 2.3, 0.7], ["Leite, condensado", 313.0, 7.7, 57.0, 6.7, 0], ["Leite, de cabra", 66.0, 3.1, 5.2, 3.8, 0], ["Leite, de vaca, achocolatado", 83.0, 2.1, 14.2, 2.2, 0.6], ["Leite, de vaca, desnatado, pó", 362.0, 34.7, 53.0, 0.9, 0], ["Leite, de vaca, desnatado, UHT", null, null, null, null, 0], ["Leite, de vaca, integral", null, null, null, null, 0], ["Leite, de vaca, integral, pó", 497.0, 25.4, 39.2, 26.9, 0], ["Leite, fermentado", 70.0, 1.9, 15.7, 0.1, 0], ["Queijo, minas, frescal", 264.0, 17.4, 3.2, 20.2, 0], ["Queijo, minas, meia cura", 321.0, 21.2, 3.6, 24.6, 0], ["Queijo, mozarela", 330.0, 22.6, 3.0, 25.2, 0], ["Queijo, parmesão", 453.0, 35.6, 1.7, 33.5, 0], ["Queijo, pasteurizado", 303.0, 9.4, 5.7, 27.4, 0], ["Queijo, petit suisse, morango", 121.0, 5.8, 18.5, 2.8, 0], ["Queijo, prato", 360.0, 22.7, 1.9, 29.1, 0], ["Queijo, requeijão, cremoso", 257.0, 9.6, 2.4, 23.4, 0], ["Queijo, ricota", 140.0, 12.6, 3.8, 8.1, 0], ["Bebida isotônica, sabores variados", 26.0, 0.0, 6.4, 0.0, 0], ["Café, infusão 10%", 9.0, 0.7, 1.5, 0.1, 0], ["Cana, aguardente", 216.0, null, null, null, 0], ["Cana, caldo de", 65.0, 0, 18.2, 0, 0.1], ["Cerveja, pilsen 2", 41.0, 0.6, 3.3, 0, 0], ["Chá, erva-doce, infusão 5%", 1.0, 0.0, 0.4, 0.0, 0], ["Chá, mate, infusão 5%", 3.0, 0.0, 0.6, 0.1, 0], ["Chá, preto, infusão 5%", 2.0, 0.0, 0.6, 0.0, 0], ["Coco, água de", 22.0, 0.0, 5.3, 0.0, 0.1], ["Refrigerante, tipo água tônica", 31.0, 0.0, 8.0, 0.0, 0], ["Refrigerante, tipo cola", 34.0, 0.0, 8.7, 0.0, 0], ["Refrigerante, tipo guaraná", 39.0, 0.0, 10.0, 0.0, 0], ["Refrigerante, tipo laranja", 46.0, 0.0, 11.8, 0.0, 0], ["Refrigerante, tipo limão", 40.0, 0.0, 10.3, 0.0, 0], ["Omelete, de queijo", 268.0, 15.6, 0.4, 22.0, 0], ["Ovo, de codorna, inteiro, cru", 177.0, 13.7, 0.8, 12.7, 0], ["Ovo, de galinha, clara, cozida/10minutos", 59.0, 13.4, 0.0, 0.1, 0], ["Ovo, de galinha, gema, cozida/10minutos", 353.0, 15.9, 1.6, 30.8, 0], ["Ovo, de galinha, inteiro, cozido/10minutos", 146.0, 13.3, 0.6, 9.5, 0], ["Ovo, de galinha, inteiro, cru", 143.0, 13.0, 1.6, 8.9, 0], ["Ovo, de galinha, inteiro, frito", 240.0, 15.6, 1.2, 18.6, 0], ["Achocolatado, pó", 401.0, 4.2, 91.2, 2.2, 3.9], ["Açúcar, cristal", 387.0, 0.3, 99.6, 0, 0], ["Açúcar, mascavo", 369.0, 0.8, 94.5, 0.1, 0], ["Açúcar, refinado", 387.0, 0.3, 99.5, 0, 0], ["Chocolate, ao leite", 540.0, 7.2, 59.6, 30.3, 2.2], ["Chocolate, ao leite, com castanha do Pará", 559.0, 7.4, 55.4, 34.2, 2.5], ["Chocolate, ao leite, dietético", 557.0, 6.9, 56.3, 33.8, 2.8], ["Chocolate, meio amargo", 475.0, 4.9, 62.4, 29.9, 4.9], ["Cocada branca", 449.0, 1.1, 81.4, 13.6, 3.6], ["Doce, de abóbora, cremoso", 199.0, 0.9, 54.6, 0.2, 2.3], ["Doce, de leite, cremoso", 306.0, 5.5, 59.5, 6.0, 0], ["Geléia, mocotó, natural", 106.0, 2.1, 24.2, 0.1, 0], ["Glicose de milho", 292.0, 0.0, 79.4, 0.0, 0], ["Maria mole", 301.0, 3.8, 73.6, 0.2, 0.7], ["Maria mole, coco queimado", 307.0, 3.9, 75.1, 0.1, 0.6], ["Marmelada", 257.0, 0.4, 70.8, 0.1, 4.1], ["Mel, de abelha", 309.0, 0.0, 84.0, 0.0, 0], ["Melado", 297.0, 0.0, 76.6, 0.0, 0], ["Quindim", 411.0, 4.7, 46.3, 24.4, 3.2], ["Rapadura", 352.0, 1.0, 90.8, 0.1, 0], ["Café, pó, torrado", 419.0, 14.7, 65.8, 11.9, 51.2], ["Capuccino, pó", 417.0, 11.3, 73.6, 8.6, 2.4], ["Fermento em pó, químico", 90.0, 0.5, 43.9, 0.1, 0], ["Fermento, biológico, levedura, tablete", 90.0, 17.0, 7.7, 1.5, 4.2], ["Gelatina, sabores variados, pó", 380.0, 8.9, 89.2, 0, 0], ["Sal, dietético", 0, 0, 0, 0, 0], ["Sal, grosso", 0, 0, 0, 0, 0], ["Shoyu", 61.0, 3.3, 11.6, 0.3, 0], ["Tempero a base de sal", 21.0, 2.7, 2.1, 0.3, 0.6], ["Azeitona, preta, conserva", 194.0, 1.2, 5.5, 20.3, 4.6], ["Azeitona, verde, conserva", 137.0, 0.9, 4.1, 14.2, 3.8], ["Chantilly, spray, com gordura vegetal", 315.0, 0.5, 16.9, 27.3, 0], ["Leite, de coco", 166.0, 1.0, 2.2, 18.4, 0.7], ["Maionese, tradicional com ovos", 302.0, 0.6, 7.9, 30.5, 0], ["Acarajé", 289.0, 8.3, 19.1, 19.9, 9.4], ["Arroz carreteiro", 154.0, 10.8, 11.6, 7.1, 1.5], ["Baião de dois, arroz e feijão-de-corda", 136.0, 6.2, 20.4, 3.2, 5.1], ["Barreado", 165.0, 18.3, 0.2, 9.5, 0.1], ["Bife à cavalo, com contra filé", 291.0, 23.7, 0.0, 21.1, 0], ["Bolinho de arroz", 274.0, 8.0, 41.7, 8.3, 2.7], ["Camarão à baiana", 101.0, 7.9, 3.2, 6.0, 0.4], ["Charuto, de repolho", 78.0, 6.8, 10.1, 1.1, 1.5], ["Cuscuz, de milho, cozido com sal", 113.0, 2.2, 25.3, 0.7, 2.1], ["Cuscuz, paulista", 142.0, 2.6, 22.5, 4.6, 2.4], ["Cuxá, molho", 80.0, 5.6, 5.7, 3.6, 3.0], ["Dobradinha", 125.0, 19.8, 0.0, 4.4, 0], ["Estrogonofe de carne", 173.0, 15.0, 3.0, 10.8, null], ["Estrogonofe de frango", 157.0, 17.6, 2.6, 8.0, null], ["Feijão tropeiro mineiro", 152.0, 10.2, 19.6, 6.8, 3.6], ["Feijoada", 117.0, 8.7, 11.6, 6.5, 5.1], ["Frango, com açafrão", 113.0, 9.7, 4.1, 6.2, 0.2], ["Macarrão, molho bolognesa", 120.0, 4.9, 22.5, 0.9, 0.8], ["Maniçoba", 134.0, 10.0, 3.4, 8.7, 2.2], ["Quibebe", 86.0, 8.6, 6.6, 2.7, 1.7], ["Salada, de legumes, com maionese", 96.0, 1.1, 8.9, 7.0, 2.2], ["Salada, de legumes, cozida no vapor", 35.0, 2.0, 7.1, 0.3, 2.5], ["Salpicão, de frango", 148.0, 13.9, 4.6, 7.8, 0.4], ["Sarapatel", 123.0, 18.5, 1.1, 4.4, null], ["Tabule", 57.0, 2.0, 10.6, 1.2, 2.1], ["Tacacá", 47.0, 7.0, 3.4, 0.4, 0.2], ["Tapioca, com manteiga", 348.0, 0.1, 63.6, 10.9, 0], ["Tucupi, com pimenta-de-cheiro", 27.0, 2.1, 4.7, 0.3, 0.2], ["Vaca atolada", 145.0, 5.1, 10.1, 9.3, 2.3], ["Vatapá", 255.0, 6.0, 9.7, 23.2, 1.7], ["Virado à paulista", 307.0, 10.2, 14.1, 25.6, 2.2], ["Yakisoba", 113.0, 7.5, 18.3, 2.6, 1.1], ["Amendoim, grão, cru", 544.0, 27.2, 20.3, 43.9, 8.0], ["Amendoim, torrado, salgado", 606.0, 22.5, 18.7, 54.0, 7.8], ["Ervilha, em vagem", 88.0, 7.5, 14.2, 0.5, 9.7], ["Ervilha, enlatada, drenada", 74.0, 4.6, 13.4, 0.4, 5.1], ["Feijão, carioca, cozido", 76.0, 4.8, 13.6, 0.5, 8.5], ["Feijão, carioca, cru", 329.0, 20.0, 61.2, 1.3, 18.4], ["Feijão, fradinho, cozido", 78.0, 5.1, 13.5, 0.6, 7.5], ["Feijão, fradinho, cru", 339.0, 20.2, 61.2, 2.4, 23.6], ["Feijão, jalo, cozido", 93.0, 6.1, 16.5, 0.5, 13.9], ["Feijão, jalo, cru", 328.0, 20.1, 61.5, 0.9, 30.3], ["Feijão, preto, cozido", 77.0, 4.5, 14.0, 0.5, 8.4], ["Feijão, preto, cru", 324.0, 21.3, 58.8, 1.2, 21.8], ["Feijão, rajado, cozido", 85.0, 5.5, 15.3, 0.4, 9.3], ["Feijão, rajado, cru", 326.0, 17.3, 62.9, 1.2, 24.0], ["Feijão, rosinha, cozido", 68.0, 4.5, 11.8, 0.5, 4.8], ["Feijão, rosinha, cru", 337.0, 20.9, 62.2, 1.3, 20.6], ["Feijão, roxo, cozido", 77.0, 5.7, 12.9, 0.5, 11.5], ["Feijão, roxo, cru", 331.0, 22.2, 60.0, 1.2, 33.8], ["Grão-de-bico, cru", 355.0, 21.2, 57.9, 5.4, 12.4], ["Guandu, cru", 344.0, 19.0, 64.0, 2.1, 21.3], ["Lentilha, cozida", 93.0, 6.3, 16.3, 0.5, 7.9], ["Lentilha, crua", 339.0, 23.2, 62.0, 0.8, 16.9], ["Paçoca, amendoim", 487.0, 16.0, 52.4, 26.1, 7.3], ["Pé-de-moleque, amendoim", 503.0, 13.2, 54.7, 28.0, 3.4], ["Soja, farinha", 404.0, 36.0, 38.4, 14.6, 20.2], ["Soja, extrato solúvel, natural, fluido", 39.0, 2.4, 4.3, 1.6, 0.4], ["Soja, extrato solúvel, pó", 459.0, 35.7, 28.5, 26.2, 7.3], ["Soja, queijo (tofu)", 64.0, 6.6, 2.1, 4.0, 0.8], ["Tremoço, cru", 381.0, 33.6, 43.8, 10.3, 32.3], ["Tremoço, em conserva", 121.0, 11.1, 12.4, 3.8, 14.4], ["Amêndoa, torrada, salgada", 581.0, 18.6, 29.5, 47.3, 11.6], ["Castanha-de-caju, torrada, salgada", 570.0, 18.5, 29.1, 46.3, 3.7], ["Castanha-do-Brasil, crua", 643.0, 14.5, 15.1, 63.5, 7.9], ["Coco, cru", 406.0, 3.7, 10.4, 42.0, 5.4], ["Coco, verde, cru", null, null, null, null, null], ["Farinha, de mesocarpo de babaçu, crua", 329.0, 1.4, 79.2, 0.2, 17.9], ["Gergelim, semente", 584.0, 21.2, 21.6, 50.4, 11.9], ["Linhaça, semente", 495.0, 14.1, 43.3, 32.3, 33.5], ["Pinhão, cozido", 174.0, 3.0, 43.9, 0.7, 15.6], ["Pupunha, cozida", 219.0, 2.5, 29.6, 12.8, 4.3], ["Noz, crua", 620.0, 14.0, 18.4, 59.4, 7.2]],rotulos82=['Calorias','Proteínas','Carboidratos','Gorduras','Fibras'],hoje82=()=>chaveData(new Date()),fmt82=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:2}),nome82=s=>typeof s==='string'&&s.trim()&&s.length<=80;
+const inicioCadastro=taco82.length;
 let data82=hoje82(),livro={dias:{},meus:[],padrao:[0,0,0,0,0]};
 function validar82(v){
  if(v===undefined)return {dias:{},meus:[],padrao:[0,0,0,0,0]};
  const ok=n=>Number.isFinite(n)&&n>=0&&n<=99999,meta=m=>Array.isArray(m)&&m.length===5&&m.every(ok);
  if(!meta(v.padrao)||!Array.isArray(v.meus)||!v.meus.every(f=>Array.isArray(f)&&nome82(f[0])&&meta(f.slice(1)))||!v.dias||Array.isArray(v.dias)||typeof v.dias!=='object')throw Error('Diário');
- if(v.ocultos!==undefined&&(!Array.isArray(v.ocultos)||!v.ocultos.every(i=>Number.isInteger(i)&&i>=597&&i<597+v.meus.length)))throw Error("Cadastros");
+ if(v.ocultos!==undefined&&(!Array.isArray(v.ocultos)||!v.ocultos.every(i=>Number.isInteger(i)&&i>=inicioCadastro&&i<inicioCadastro+v.meus.length)))throw Error("Cadastros");
  for(const [k,d] of Object.entries(v.dias)){
- if(!/^\d{4}-\d\d-\d\d$/.test(k)||!meta(d.meta)||!Array.isArray(d.ref)||d.ref.length>7||!d.ref.every(r=>nome82(r.nome)&&Array.isArray(r.itens)&&r.itens.every(([i,g])=>Number.isInteger(i)&&i>=0&&i<597+v.meus.length&&ok(g)&&g>0)))throw Error('Refeições');
+ if(!/^\d{4}-\d\d-\d\d$/.test(k)||!meta(d.meta)||!Array.isArray(d.ref)||d.ref.length>7||!d.ref.every(r=>nome82(r.nome)&&Array.isArray(r.itens)&&r.itens.every(([i,g])=>Number.isInteger(i)&&i>=0&&i<inicioCadastro+v.meus.length&&ok(g)&&g>0)))throw Error('Refeições');
  }return v
 }
 const lista82=()=>taco82.concat(livro.meus),itens82=k=>livro.dias[k]?.ref.flatMap(r=>r.itens)||[];
@@ -1679,8 +1691,8 @@ function resumo82(el,itens,meta){
  })
 }
 function diario82(){
- const root=$('diario'),k=data82,today=hoje82(),d=livro.dias[k]||{meta:[...livro.padrao],ref:['Café da manhã','Almoço','Jantar'].map(nome=>({nome,itens:[]}))};
- if(k===today&&metasPlano&&!d.manual)d.meta=metasPlano.slice();
+ const root=$('diario'),k=data82,today=hoje82(),d=livro.dias[k]||novoDia();
+ if(k===today)sincronizarMeta(d);
  const save=()=>{livro.dias[k]=d;salvarLocal();diario82()};
  root.innerHTML='<div class="flex82"><h2>Diário alimentar</h2><input type="date" aria-label="Dia do diário" id="dia82" value="'+k+'" max="'+today+'"></div><p>'+($('guardar').checked?'Salvamento local ativado.':'Somente nesta aba. Ative “Salvar neste navegador” no perfil para manter os registros.')+'</p><div id="total82"></div><div id="tools82" class="flex82"></div><div id="refs82"></div><details><summary>Sobre os dados</summary><p>TACO • NEPA/Unicamp, 4ª edição, tabela 1. Valores por 100 g de parte comestível. Traços e valores não aplicáveis não acrescentam quantidade. Asteriscos e lacunas deixam o total do nutriente incompleto. Para completar, use o rótulo no cadastro personalizado.</p></details>';
  $('dia82').onchange=e=>{data82=e.target.value&&e.target.value<=today?e.target.value:today;diario82()};
@@ -1707,17 +1719,23 @@ function diario82(){
  const {box,campo,numero,fim}=modal('Metas do dia');
  const nums=rotulos82.map((n,i)=>campo(n+(i?' (g)':' (kcal)'),d.meta[i]||'',true));
  box.insertAdjacentHTML('beforeend','<p>Deixe em branco para acompanhar só o consumo. A edição fixa as metas deste dia. Para hoje, você pode voltar aos valores da aba Alimentação.</p>');
- fim('Salvar metas',()=>{d.manual=true;d.meta=nums.map(a=>a.value.trim()?numero(a):0);})
- }),add,botao('Hoje',()=>{data82=today;diario82()}));
- if(k===today&&metasPlano){
-   if(d.manual)$('tools82').append(botao('Usar metas do plano',()=>{d.manual=false;d.meta=metasPlano.slice();save()}));
-   else $('tools82').append("Metas da aba Alimentação · "+$('diaMacro').selectedOptions[0]?.textContent);
+ fim('Salvar metas',()=>{const valores=nums.map(a=>a.value.trim()?numero(a):0);d.manual=true;delete d.concluida;d.meta=valores;})
+ }),add,botao('Hoje',()=>{data82=hoje82();diario82()}));
+ if(k===today&&!metasAtivas&&!d.manual)$('tools82').append('Sem metas automáticas para o perfil atual.');
+ if(k===today&&(metasAtivas||metasPlano||d.manual)){
+   if(d.manual)$('tools82').append('Metas fixadas · ',botao(metasAtivas?'Usar metas do plano':'Remover metas fixas',()=>{d.manual=false;delete d.concluida;d.meta=metasPlano?.slice()||[0,0,0,0,0];save()}));
+   else {
+     $('tools82').append(d.concluida?'Metas do treino realizado':'Metas do treino ativo');
+     if(d.concluida)$('tools82').append(botao('Atualizar pelo plano',()=>{delete d.concluida;save()}));
+     $('tools82').append(botao('Fixar metas de hoje',()=>{d.manual=true;delete d.concluida;save()}));
+     if(metasPlano&&(descanso||consulta!==null))$('tools82').append(botao('Fixar seleção da alimentação',()=>{d.manual=true;d.meta=metasPlano.slice();delete d.concluida;save()}));
+   }
  }
  const meus=document.createElement("details");
  meus.innerHTML="<summary>Meus alimentos</summary><p>Alterações no cadastro preservam os valores já registrados nas refeições.</p>";
  $('tools82').after(meus);
  function removerCadastro(i){
-   const id=597+i,refs=Object.values(livro.dias).flatMap(d=>d.ref.flatMap(r=>r.itens));
+   const id=inicioCadastro+i,refs=Object.values(livro.dias).flatMap(d=>d.ref.flatMap(r=>r.itens));
    if(refs.some(x=>x[0]===id)){
      (livro.ocultos??=[]).push(id);
    }else{
@@ -1727,7 +1745,7 @@ function diario82(){
    }
  }
  livro.meus.forEach(([nome,...valores],i)=>{
-   if(livro.ocultos?.includes(i+597))return;
+   if(livro.ocultos?.includes(i+inicioCadastro))return;
    const row=document.createElement("p");row.textContent=nome+" ";
    row.append(botao("Editar",()=>{
      const {campo,numero,fim}=modal("Editar alimento · por 100 g");
@@ -1748,7 +1766,7 @@ function diario82(){
  const normal=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f,]/g,'');
  function filtro(){
  sel.replaceChildren();const termos=normal(busca.value).trim().split(/\s+/);
- lista.forEach(([n],i)=>{if((!livro.ocultos?.includes(i)||atual?.[0]===i)&&termos.every(t=>normal(n).includes(t)))sel.add(new Option(n+(i>=597?' · Meu':' · '+(i+1)),i))});
+ lista.forEach(([n],i)=>{if((!livro.ocultos?.includes(i)||atual?.[0]===i)&&termos.every(t=>normal(n).includes(t)))sel.add(new Option(n+(i>=inicioCadastro?' · Meu':' · '+(i+1)),i))});
  if(!sel.options.length)sel.add(new Option('Nenhum resultado',''));ver()
  }
  const porcao=campo('Quantidade consumida (g)',atual?.[1]??100,true);
@@ -2111,6 +2129,8 @@ function controlesSessao() {
     for (let i = 0; i < s.itens.length; i++) feitos.delete(atual + "-" + i);
     ciclos[s.dia] = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);
     indiceFoco=0;
+    if(completo)fixarConclusao();
+    if(s.original){agenda[atual]=s.original;delete extras.curto}
     if(completo){
       rotacao.concluidos++;
       descanso=false;consulta=null;
@@ -2181,7 +2201,7 @@ function minutosIniciais(t,n,o,cardio) {
 }
 let caminhadas=new Set();
 function sobraCaminhada(s){
-  return !restrito()&&!temFiltro()&&!apoioPontual()&&!positivo()&&!valLeve() ? Math.max(0,s.contexto[2]*60-s.tempo-Math.round(60*s.cardioInfo.minutos)):0;
+  return permiteComplemento() ? Math.max(0,Math.min(900,s.contexto[2]*60-s.tempo-Math.round(60*s.cardioInfo.minutos),2700-Math.round(60*s.cardioInfo.minutos))):0;
 }
 function aplicarCaminhada(s){
   const livre=sobraCaminhada(s);
@@ -2199,7 +2219,7 @@ function controleCaminhada(s){
  box.innerHTML='<strong>Caminhada leve opcional</strong><p></p><button type="button" id="andar"></button><small style="display:block;margin-top:9px"></small>';
  document.querySelector(".tempoPlano").after(box);
  const btn=$("andar");
- box.querySelector("p").textContent=(s.extra?"Incluída no total de ":"Para completar ")+s.contexto[2]+" min"+" · "+relogio(sobra)+" ao final, em terreno plano. Escolha só se estiver confortável com esse tempo adicional.";
+ box.querySelector("p").textContent=(s.extra? "Incluída na sessão de ":"Tempo disponível de ")+s.contexto[2]+" min"+" · "+relogio(sobra)+" ao final, em terreno plano. Escolha só se estiver confortável com esse tempo adicional.";
  btn.textContent=s.extra?"Retirar caminhada":"Adicionar "+relogio(sobra);
  btn.setAttribute("aria-pressed",String(!!s.extra));
  const atualizar=()=>{
@@ -2441,7 +2461,11 @@ function planejarSessao(bloco, nivel, objetivoId, minutosDisponiveis, modo) {
   }
   // Só usa a folga depois de alocar séries e intervalos.
   // Os limites são progressivos e nunca ultrapassam 45 min.
-  const tetoAerobico = minutosDisponiveis<=90||temFiltro()||apoioPontual()||positivo()||restrito()||valLeve() ? cardio : Math.max(cardio,Math.floor(cardio+(45-cardio)*(minutosDisponiveis-90)/30));
+  const tetoOriginal = minutosDisponiveis<=90||temFiltro()||apoioPontual()||positivo()||restrito()||valLeve() ? cardio : Math.max(cardio,Math.floor(cardio+(45-cardio)*(minutosDisponiveis-90)/30));
+  // Distribua apenas a folga em sessões longas, sem aumentar séries ou carga.
+  const margemCardio=permiteComplemento()?Math.min(10,Math.max(0,Math.floor((minutosDisponiveis-60)/3))):0;
+  const tetoAerobico=Math.max(tetoOriginal,Math.min(30,cardio+margemCardio));
+  if(tetoAerobico>tetoOriginal&&total-tempo>cardio*60)cardioInfo.motivo+=" Parte do tempo livre foi reservada ao cardio.";
   cardio=Math.min(tetoAerobico,(total-tempo)/60);
   cardioInfo.minutos=cardio;
   if(minutosDisponiveis>90&&!restrito()&&!temFiltro()&&!apoioPontual()&&!positivo()&&!valLeve())cardioInfo.motivo+=" O bloco aeróbico leva em conta o tempo disponível após o aquecimento, as séries e as pausas. Ajuste o ritmo à sua disposição.";
@@ -2452,7 +2476,7 @@ function planejarSessao(bloco, nivel, objetivoId, minutosDisponiveis, modo) {
     .filter(Boolean)
     .join(" · ");
   return {
-    alvos,excluidos,filtrarVolume,
+    bloco,alvos,excluidos,filtrarVolume,
     nome:temFiltro()?(itens.some(x=>alvos.some(g=>nomesGrupo[g]===x[4]))?"Adaptado · "+nome:"Alternativa · "+itens[0][4]):nome,
     metForca:itens.every(x=>guiado(x[0]))?2.8:D.obj[objetivoId].met,
     tempo,
@@ -2494,24 +2518,8 @@ function painelTempo(s){
   return '<section class="tempoPlano" aria-label="Distribuição do tempo"><div class="tempoTopo"><strong>Tempo estimado</strong><span>'+relogio(usado)+' de '+s.contexto[2]+' min</span></div><div class="tempoBarra" aria-hidden="true">'+
   partes.map((p,i)=>'<i style="background:'+cores[i]+';width:'+100*p[1]/limite+'%"></i>').join("")+
   '</div><dl>'+partes.map(([k,v],i)=>'<div><dt><i style="background:'+cores[i]+'"></i>'+k+'</dt><dd>'+relogio(v)+'</dd></div>').join("")+
-  '</dl><p>'+notaTempo(s)+'</p>'+alternativaTempo(s)+'</section>';
+  '</dl><p>'+notaTempo(s)+'</p>'+'</section>';
 }
-function alternativaTempo(s){
-  const [o,n,t,m]=s.contexto, dias=agenda.length, i=agenda.indexOf(s);
-  if(temFiltro()||restrito()||valLeve()||i<0||s.tempo+s.cardio*60>=t*54)return "";
-  let melhor=null, ganho=299;
-  for(const [id,[nome,freq,blocosDia]] of Object.entries(rotinas)){
-    if(!freq.includes(dias)||val("div")===id)continue;
-    const opcao=planejarSessao(blocosDia[i],n,o,t,m);
-    const seg=opcao.tempo+opcao.cardio*60;
-    if(seg-s.tempo-s.cardio*60>ganho&&opcao.nome!==s.nome){
-      ganho=seg-s.tempo-s.cardio*60;
-      melhor=nome+" · "+opcao.nome+" ("+relogio(seg)+")";
-    }
-  }
-  return melhor?'<p><strong>Outra divisão para '+dias+' dias</strong><br>'+melhor+'. Estimativa para a mesma posição na semana. Mudar a divisão reorganiza a semana inteira.</p>':"";
-}
-
 function dur(s) {
   const totalSegundos = Math.round(s.tempo + 60 * s.cardio);
   const minutos = Math.floor(totalSegundos / 60),
@@ -2723,6 +2731,12 @@ function botoesHistorico(media, data, render) {
       const antes = historico,
         marcas = feitos;
       rascunhos.clear();
+      const contador=rotacao.concluidos;
+      const removidos=new Set(antes.filter(h=>alvo(h)&&h.sessaoCompleta&&h.arquivado).map(idSessao));
+      rotacao.concluidos=tudo?0:Math.max(0,contador-removidos.size);
+      const diaAtual=livro.dias[hoje82()];
+      const fixa=diaAtual?.concluida;
+      if(diaAtual&&(tudo||data===hoje82()))delete diaAtual.concluida;
       historico = antes.filter((h) => !alvo(h));
       feitos = new Set();
       if (!tudo)
@@ -2736,6 +2750,7 @@ function botoesHistorico(media, data, render) {
           }),
         );
       if (salvarLocal() === false) {
+        rotacao.concluidos=contador;if(diaAtual)diaAtual.concluida=fixa;
         historico = antes;
         feitos = marcas;
         alert("O navegador impediu a gravação. Nenhum registro foi apagado.");
@@ -2984,6 +2999,7 @@ function abrirCalendario() {
       for (const h of antigos)
         media.append(el("p", [h.data, D.ex[h.k]?.[0], h.sessao].filter(Boolean).join(" · ")));
     }
+    resumoSemana(media,selecionado,render);
     painelHistorico(media,render);
   }
   render();
@@ -3044,6 +3060,7 @@ function painelHistorico(media,render){
    for(const h of historico)if(h.k===s.value&&dataHistorico(h))for(const r of h.registros||[])dias.set(dataHistorico(h),Math.max(dias.get(dataHistorico(h))||0,r.carga));
    const pontos=[...dias].sort().slice(-10),max=Math.max(1,...pontos.map(p=>p[1]));
    out.textContent='Carga máxima por dia · até 10 dias com séries';
+   curvaCarga(out,pontos);
    for(const [dia,kg] of pontos){
     const linha=document.createElement('div');linha.className='cargaDia';
     linha.innerHTML='<span></span><div><i></i></div><b></b>';
@@ -3439,12 +3456,12 @@ $("diaMacro").onchange=()=>{
   consulta=descanso?null:Number(val("diaMacro"));
   alimentacao();
 };
-function estimarDia(basal, sessao) {
+function estimarDia(basal, sessao, repouso=descanso) {
   // IDs antigos mantidos para importar perfis já salvos.
   const fator={"1.4":1.20,"1.55":1.35,"1.75":1.50,"2.1":1.70}[val("atividade")];
   const rotina = basal * fator;
-  const minutos = descanso ? 0 : sessao.tempo / 60 + sessao.cardio;
-  const adicional = descanso ? 0 : Math.max(0, sessao.kcal - (rotina * minutos) / 1440);
+  const minutos = repouso ? 0 : sessao.tempo / 60 + sessao.cardio;
+  const adicional = repouso ? 0 : Math.max(0, sessao.kcal - (rotina * minutos) / 1440);
   return { rotina, adicional, dia: rotina + adicional };
 }
 // Parte comestível por 100 g. Nome, P, C total, G, kcal, fibras, fonte.
@@ -3505,7 +3522,21 @@ function opcoesMenu(){
   const proteina=escolher('fonte',['frango','carne','peixe','firme','soja','tofu']);
   return {base,proteina,evitar};
 }
-function montarMenu(meta, extra, energia=energiaMenu(meta)) {
+function montarMenu(meta,extra,energia=energiaMenu(meta)){
+  const menu=montarBase(meta,extra,energia);
+  if(menu.total[4]>energia*.021){
+    let melhor=menu;
+    for(const trocar of [false,true]){
+      const pratos=menu.pratos.map(([nome,itens])=>[nome,itens.map(([k,g])=>[trocar&&k==='lentilha'&&!itens.some(([id])=>id==='arroz')?'arroz':k,g])]);
+      const total=ajustarPorcoes(pratos,menu.pos,[...meta,energia],trocar ? .42 : .72);
+      if(total[4]<melhor.total[4]&&dentroDoPlano(total,meta,energia))melhor={pratos,pos:menu.pos,total};
+      if(melhor.total[4]<=energia*.021)break;
+    }
+    return melhor;
+  }
+  return menu;
+}
+function montarBase(meta, extra, energia) {
   const {base,proteina,evitar}=opcoesMenu();
   if(!proteina)return {pos:[],pratos:[],total:[0,0,0,0,0],indisponivel:true};
 
@@ -3586,14 +3617,14 @@ function montarMenu(meta, extra, energia=energiaMenu(meta)) {
     total=ajustar();
   }
   if(meta.some((g,i)=>Math.abs(total[i]-g)>g*.085)||Math.abs(total[3]-energia)>24){
-    total=ajustarPorcoes(pratos,pos,alvoDia,.065);
+    total=ajustarPorcoes(pratos,pos,alvoDia);
   }
   // Reequilibre pratos de baixa densidade sem exceder os limites de massa.
   if(total[3]<energia-25){
     const copia=JSON.parse(JSON.stringify(pratos));
     const lanche=copia.find(([nome])=>nome==="Jantar")[1];
     if(!lanche.some(([k])=>k==="arroz"))lanche.push(["arroz",90]);
-    const novo=ajustarPorcoes(copia,pos,alvoDia,.05);
+    const novo=ajustarPorcoes(copia,pos,alvoDia);
     if(Math.abs(novo[3]-energia)<Math.abs(total[3]-energia)
        && meta.every((g,i)=>Math.abs(novo[i]-g)<=g*.10))return {pos,pratos:copia,total:novo};
   }
@@ -3602,9 +3633,9 @@ function montarMenu(meta, extra, energia=energiaMenu(meta)) {
 
 // Mínimos quadrados com limites por porção e por prato. A meta de energia
 // é independente dos três macros. O pós já está fixado no saldo inicial.
-function ajustarPorcoes(pratos,pos,alvo,pesoFibra=.12){
+function ajustarPorcoes(pratos,pos,alvo,pesoFibra=.33){
   // Referência de fibras usada como preferência leve, sem limite clínico.
-  pesoFibra=Math.max(pesoFibra,.33);
+
   const referenciaFibra=alvo[3]*.014;
   const escala=[1.05/alvo[0],1.06/alvo[1],1/alvo[2],8/alvo[3],pesoFibra/referenciaFibra];
   const saldo=somaMenu(pos).map((v,i)=>(v-(alvo[i]??referenciaFibra))*escala[i]);
@@ -3869,7 +3900,25 @@ function painelMacros(dia, peso, o) {
 }
 
 let metasPlano=null;
+function referenciaDoDia(dia){
+  const {idade,imc,peso,o}=perfil;
+  const podeReduzir=idade>=18&&idade<60&&imc>=25&&+val("obj")===1&&!positivo()&&dia*.9>=1600&&dia<=4500;
+  const reduzir=podeReduzir&&$("deficit").checked;
+  const alvo=reduzir?dia*.9:dia;
+  const proporcao=peso*o.proteina_kg*4/alvo;
+  const ref=idade>=18&&imc>=18.5&&imc<30&&dia>=1600&&dia<=4500&&proporcao>=.15&&proporcao<=.3;
+  return {podeReduzir,reduzir,ref,planoDia:ref?painelMacros(alvo,peso,o):referenciaMacros(perfil,alvo)};
+}
+const metasDe=plano=>plano&&perfil.idade>=18?[plano.energia,...plano.meta,plano.energia*.014].map(Math.round):null;
+const basalPerfil=({peso,h,idade,sexo})=>10*peso+6.25*h-5*idade+(sexo==='M'?5:-161);
 function alimentacao() {
+  calcularAlimentacao();
+  if(!perfil)return;
+  metasAtivas=descanso||consulta!==null?
+    metasDe(referenciaDoDia(estimarDia(basalPerfil(perfil),agenda[atual],false).dia).planoDia):metasPlano;
+  const d=livro.dias[hoje82()];if(d)sincronizarMeta(d);
+}
+function calcularAlimentacao() {
   metasPlano=null;
   opcoesMenu();
   $("diaLabel").hidden = !perfil;
@@ -3895,7 +3944,7 @@ function alimentacao() {
   let { idade, h, peso, sexo, imc, faixa, o } = perfil;
   $("nomeRotina").textContent =
     idade < 18 ? "Atividade habitual da semana, incluindo treinos" : "Atividade diária fora do treino";
-  let basal = 10 * peso + 6.25 * h - 5 * idade + (sexo === "M" ? 5 : -161),
+  let basal = basalPerfil(perfil),
     adulto = idade >= 18;
   const sessao=agenda[consulta??atual];
   const { dia, rotina, adicional } = estimarDia(basal, sessao);
@@ -3929,22 +3978,12 @@ function alimentacao() {
     html +=
       "<p>Na adolescência, o crescimento altera as necessidades de energia. Para avaliar o IMC e planejar a alimentação, procure acompanhamento profissional.</p>";
   if(val("dietaTipo")==="vegana")html+="<p><b>Vitamina B12</b> · O cardápio não calcula B12. Planeje uma fonte confiável, como alimentos fortificados ou suplementação orientada por nutricionista.</p>";
-  const podeReduzir=adulto&&idade<60&&imc>=25&&+val("obj")===1&&!positivo()&&dia*.9>=1600&&dia<=4500;
+  const {podeReduzir,reduzir,ref,planoDia}=referenciaDoDia(dia);
   $("deficitBox").hidden=!podeReduzir;
-  if(!podeReduzir&&$("deficit").checked){
+  if(!podeReduzir&&$("deficit").checked&&!descanso&&consulta===null){
     $("deficit").checked=false;
     html+="<p>A redução foi desativada porque a referência atual mudou. Confira a nova estimativa.</p>";
   }
-  const reduzir=podeReduzir&&$("deficit").checked;
-  const alvoDia=reduzir?dia*.9:dia;
-  let ref =
-    idade >= 18 &&
-    imc >= 18.5 &&
-    imc < 30 &&
-    dia >= 1600 &&
-    dia <= 4500 &&
-    (peso * o.proteina_kg * 4) / alvoDia >= 0.15 &&
-    (peso * o.proteina_kg * 4) / alvoDia <= 0.3;
   if(!descanso){
     const e=energiaDaSessao(sessao,peso);
     html+='<p class="muted" id="gastoInicio">Aquecimento de '+relogio(sessao.aquecimento)+' ≈ '+sessao.kcalInicio+' kcal · Musculação com pausas ≈ '+numero(e.resistido)+' kcal · Cardio ≈ '+numero(e.aerobico)+' kcal. O total já inclui as três partes, com arredondamento.'+(sessao.extra?' O cardio inclui '+relogio(sessao.extra)+' de caminhada leve.':'')+' </p>';
@@ -3956,8 +3995,8 @@ function alimentacao() {
     return;
   }
   html += "<h3>Macronutrientes do dia</h3>";
-  const planoDia = ref ? painelMacros(alvoDia, peso, o) : referenciaMacros(perfil, alvoDia);
-  if(adulto)metasPlano=[planoDia.energia,...planoDia.meta,planoDia.energia*.014].map(Math.round);
+
+  metasPlano=metasDe(planoDia);
   html+="<p><b>"+(!adulto?"Cardápio ilustrativo":reduzir?"Simulação com redução de 10%":"Cardápio de manutenção")+" · ≈ "+numero(planoDia.energia)+" kcal</b></p>";
   if(!descanso&&adulto)
     html+='<p class="muted">O cálculo do dia já considera o aquecimento. '+(ref?'A proteína segue o peso e o objetivo. Carboidratos e gorduras acompanham a energia estimada.':'As proporções usam a energia estimada do dia.')+'</p>';
@@ -4004,6 +4043,7 @@ function dadosCompletos(){
 function exportarTudo(){
  if(!perfil||!$('form').hidden)return;
  baixarPacote(dadosCompletos());
+ extras.backup=Date.now();salvarLocal();atualizarAviso();
 }
 function baixarPacote(estado){
  const a=document.createElement("a");
@@ -4159,10 +4199,12 @@ function salvarTroca(dia){
   else delete trocas[dia.codigo];
 }
 function instantaneo(){
-  return {trocas:{...trocas},agenda,plano,atual,consulta,descanso,indiceFoco,feitos:new Set(feitos),
+  return {curto:extras.curto,metaHoje:livro.dias[hoje82()],trocas:{...trocas},agenda:agenda.slice(),plano,atual,consulta,descanso,indiceFoco,feitos:new Set(feitos),
     rotacao:{...rotacao},ciclos:{...ciclos},historico:historico.map(h=>h.arquivado?h:{...h})};
 }
 function restaurarSessao(estado){
+  extras.curto=estado.curto;
+  if(estado.metaHoje)livro.dias[hoje82()]=estado.metaHoje;else delete livro.dias[hoje82()];
   ({trocas,agenda,plano,atual,consulta,descanso,indiceFoco,feitos,rotacao,ciclos,historico}=estado);
   mostrar();
   $("sessaoStatus").textContent="Sessão mantida em aberto. Verifique o aviso de armazenamento.";
@@ -4363,7 +4405,7 @@ function ferramentasMenu(menu,meta,energia,original){
       const copia=JSON.parse(JSON.stringify(pratos));
       copia[p][1][i]=[novo,peso];
       const soma=somaMenu([...pos,...copia.flatMap(x=>x[1])]);
-      if(Math.abs(soma[3]-energia)>25||meta.some((m,j)=>Math.abs(m-soma[j])>m*.10))continue;
+      if(!dentroDoPlano(soma,meta,energia))continue;
       alternativas.push({nome:tabela[novo][0]+' · '+peso+' g',pratos:copia,pos,total:soma});
     }
     if(alternativas.length){
@@ -4385,10 +4427,51 @@ function ferramentasMenu(menu,meta,energia,original){
     origem.onchange();
     painel.append(origem,destino,resumo,botao('Aplicar troca',()=>original(opcoes[origem.value][destino.value])));
   }else painel.append('Nenhuma troca dentro das margens atuais.');
+  trocarPrato(painel,menu,meta,energia,original,evitar);
   painel.append(botao('Restaurar cardápio',()=>original(null)));
   $('dieta').prepend(painel);
 }
 
+
+function dentroDoPlano(total,metas,kcal){
+ return Math.abs(total[3]-kcal)<=25&&metas.every((m,i)=>Math.abs(total[i]-m)<=m*.10);
+}
+function trocarPrato(painel,{pratos,pos},meta,energia,aplicar,evitar){
+ const area=document.createElement('details'),sel=document.createElement('select'),opcoes=document.createElement('div');
+ area.innerHTML='<summary>Trocar refeição inteira</summary><p>Alternativas aproximadas com até 25 kcal de diferença e variação de até 10% nos macros do dia. A troca dura até recalcular o plano.</p>';
+ sel.setAttribute('aria-label','Refeição para substituir');
+ pratos.forEach(([nome],i)=>sel.add(new Option(nome,i)));
+ area.append(sel,opcoes);painel.append(area);
+ const combinar=(lista,grupos)=>grupos.reduce((acc,g)=>acc.flatMap(a=>g.filter(k=>!evitar.has(k)).map(k=>a.concat(k))),lista);
+ function buscar(){
+   opcoes.replaceChildren();
+   const i=+sel.value,[nome,itens]=pratos[i],alvo=somaMenu(itens),usados=new Set(itens.map(x=>x[0]));
+   const principal=['Almoço','Jantar'].includes(nome);
+   const combinacoes=combinar([[]],principal?
+     [['arroz','macarrao','mandioca','milho','batata'],['frango','peixe','carne','firme','soja'],['lentilha','feijao'],['brocolis','cenoura'],['azeite']]:
+     [['aveia','pao','milho','mandioca'],['ovo','iogurte','firme','tofu'],['banana','uva'],['castanha','abacate','amendoim']]);
+   const alternativas=[];
+   for(const ids of combinacoes){
+     if(ids.filter(k=>!usados.has(k)).length<2)continue;
+     const alternativa=ids.map(k=>[k,Math.round(tetos[k]*.45)]);
+     const soma=ajustarPorcoes([[nome,alternativa]],[],alvo.slice(0,4).map(x=>Math.max(x,1)));
+     if(Math.abs(soma[3]-alvo[3])>25||[0,1,2].some(j=>Math.abs(soma[j]-alvo[j])>Math.max(3,alvo[j]*.15)))continue;
+     const copia=pratos.slice();copia[i]=[nome,alternativa];
+     const total=somaMenu([...pos,...copia.flatMap(x=>x[1])]);
+     if(!dentroDoPlano(total,meta,energia)||total[4]>Math.max(energia*.021,somaMenu([...pos,...pratos.flatMap(x=>x[1])])[4]))continue;
+     alternativas.push({pratos:copia,pos,total,soma,erro:Math.abs(soma[3]-alvo[3])+soma.slice(0,3).reduce((n,v,j)=>n+Math.abs(v-alvo[j]),0)});
+   }
+   for(const alt of alternativas.sort((a,b)=>a.erro-b.erro).slice(0,3)){
+     const p=document.createElement('p');
+     p.textContent=alt.pratos[i][1].map(([k,g])=>tabela[k][0]+' '+g+' g').join(' · ');
+     const [prot,carb,gord,kcal]=alt.soma;
+     p.append(document.createElement('br'),[kcal,prot,carb,gord].map((x,j)=>numero(x,1)+[' kcal',' g proteína',' g carboidratos',' g gorduras'][j]).join(' · '),document.createElement('br'),botao('Usar refeição',()=>aplicar(alt)));
+     opcoes.append(p);
+   }
+   if(!alternativas.length)opcoes.textContent='Nenhuma combinação compatível com essas porções e filtros. Tente trocar um ingrediente.';
+ }
+ area.ontoggle=()=>{if(area.open)buscar()};sel.onchange=buscar;
+}
 
 // treinador.js
 // Índices do catálogo são verificados pelo gerador. Instruções curtas por padrão de movimento.
@@ -4473,9 +4556,10 @@ function demonstrar(id,media){
  const textos=bloco.querySelectorAll('p span');
  textos[0].textContent=dica.fazer;textos[1].textContent=dica.evitar;
  const quadros=document.createElement('details');quadros.innerHTML='<summary>Ver posições estáticas</summary><div class="pair"></div>';
- item.frames.forEach((src,i)=>{
-   const img=new Image();img.src=src;img.alt=nome+' · '+(i?'segunda posição':'início');quadros.lastChild.append(img);
+ item.frames.forEach((_,i)=>{
+   const img=new Image();img.loading='lazy';img.decoding='async';img.alt=nome+' · '+(i?'segunda posição':'início');quadros.lastChild.append(img);
  });
+ quadros.ontoggle=()=>{if(quadros.open)quadros.querySelectorAll('img').forEach((img,i)=>{if(!img.hasAttribute('src'))img.src=item.frames[i]})};
  bloco.append(quadros);media.append(bloco);carregar();
 }
 
@@ -4489,6 +4573,9 @@ function lerExtras(x={}){
  for(const [k,v] of Object.entries(x?.notas||{}))if(Object.hasOwn(D.ex,k)&&typeof v==='string')o.notas[k]=v.slice(0,300);
  for(const [k,v] of Object.entries(x?.horarios||{}))if(/^[0-6]$/.test(k)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v))o.horarios[k]=v;
  for(const [k,v] of Object.entries(x?.ordem||{}))if(k.startsWith('dia-')&&Array.isArray(v)&&v.every(Number.isInteger))o.ordem[k]=v;
+ if(Number.isSafeInteger(x?.backup)&&x.backup>0&&x.backup<=Date.now())o.backup=x.backup;
+ const c=x?.curto;
+ if(c&&typeof c.id==='string'&&c.id.length<800&&Number.isInteger(c.min)&&c.min>=30&&c.min<120)o.curto={id:c.id,min:c.min};
  return o;
 }
 let extras=lerExtras();
@@ -4529,7 +4616,7 @@ function metricas(){
   const dt=dataHistorico(h);if(!dt||dt>data)continue;
   if(h.sessaoCompleta&&h.arquivado){
    semanas.add(Math.floor((Date.parse(inicio)-Date.parse(dt)+6*86400000)/604800000));
-   if(dt>=inicio)sessoes.add(h.id.split('|').slice(0,2).join('|'));
+   if(dt>=inicio)sessoes.add(idSessao(h));
   }
   if(dt>=inicio)series+=h.registros?.length||0;
   for(const r of h.registros||[])if(r.carga>0&&D.ex[h.k])pr.set(h.k,Math.max(pr.get(h.k)||0,r.carga));
@@ -4571,6 +4658,158 @@ function painelHoje(){
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)metricas()});setInterval(metricas,60000);
 
+
+// equilibrio.js
+const idSessao=h=>h.id.split('|').slice(0,2).join('|');
+const permiteComplemento=()=>!restrito()&&!temFiltro()&&!apoioPontual()&&!positivo()&&!valLeve()&&+val('idade')<60;
+const uso=s=>(s.tempo+60*s.cardio)/(60*s.contexto[2]);
+const chaveCurta=s=>JSON.stringify([s.dia,s.bloco,s.contexto]);
+function restaurarCurto(s){
+  const c=extras.curto;
+  if(!c||c.id!==chaveCurta(s)||c.min>=s.contexto[2])return;
+  const original={...s};
+  prepararTrocas(original);respeitarPreferencias(original);aplicarCaminhada(original);
+  const [o,n,,m]=s.contexto;
+  Object.assign(s,planejarSessao(s.bloco,n,o,c.min,m),{original});
+}
+function alternarCurto(s,min){
+  if(!gravavel())return;
+  if(temPendencia(s,registrosAbertos()))return alert('Esta sessão já tem registros. Finalize o treino antes de mudar a duração.');
+  const antes=extras.curto;
+  if(min){
+    extras.curto={id:chaveCurta(s),min};
+    const curto={...s};
+    restaurarCurto(curto);curto.original=s;
+    prepararTrocas(curto);respeitarPreferencias(curto);aplicarCaminhada(curto);
+    agenda[atual]=curto;
+  }else{
+    delete extras.curto;agenda[atual]=s.original;
+  }
+  atualizarGasto(agenda[atual],perfil.peso);
+  if(salvarLocal()===false){extras.curto=antes;agenda[atual]=s;return}
+  consulta=null;descanso=false;indiceFoco=0;pararPausa();mostrar();
+}
+function opcoesTempo(s){
+  const box=document.createElement('details');box.className='painel ajusteSessao';
+  const titulo=document.createElement('summary');
+  titulo.textContent=(s.original?'Treino reduzido':'Tempo e divisão')+' · '+Math.round(uso(s)*100)+'% do tempo previsto';
+  box.append(titulo);
+  const limite=s.contexto[2];
+  if(s.original)box.append(botao('Voltar ao plano de '+s.original.contexto[2]+' min',()=>alternarCurto(s,0)));
+  else if(limite>30&&!extras.curto){
+    const campo=document.createElement('input');campo.type='number';campo.min=30;campo.max=limite-1;campo.required=true;
+    campo.value=Math.max(30,Math.min(45,limite-15));campo.id='curtoMin';
+    const label=document.createElement('label');label.append('Só nesta sessão · minutos',campo);
+    const btn=botao('Reduzir treino',()=>{if(campo.reportValidity())alternarCurto(s,+campo.value)});
+    box.append(label,btn);
+  }
+  const dica=document.createElement('p');
+  dica.textContent=s.original?'Ao finalizar, o planejamento original volta automaticamente.':limite===30?'Você já está na duração mínima.':extras.curto?'Há um treino reduzido em outro dia.':'Ajuste antes de iniciar os registros. O restante da semana não muda.';
+  box.append(dica);
+  if(!s.original&&uso(s)<.9&&permiteComplemento()){
+    const [o,n,t,m]=s.contexto;
+    const media=dias=>dias.reduce((a,x)=>a+uso(x),0)/dias.length;
+    let melhor=media(agenda.map(x=>x.original||x))+.035,escolha;
+    for(const opt of $('div').options){
+      if(!rotinas[opt.value]||opt.selected)continue;
+      const base=montar(opt.value,agenda.length,n,o,t,m);
+      const nota=media(agenda.map((_,i)=>base[i%base.length]));
+      if(nota>melhor){melhor=nota;escolha=opt}
+    }
+    if(escolha){
+      const info=document.createElement('p');
+      info.textContent='Sugestão para a semana · '+escolha.textContent+' ocupa em média '+Math.round(100*melhor)+'% do tempo, sem caminhada extra. Confira antes de salvar.';
+      box.append(info,botao('Revisar divisão',()=>{$('editar').click();$('div').value=escolha.value;descrever();$('div').focus()}));
+      box.open=true;
+    }
+  }
+  document.querySelector('.tempoPlano').closest('details').after(box);
+}
+function curvaCarga(out,pontos){
+  if(pontos.length<2)return;
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 300 96');svg.setAttribute('aria-hidden','true');
+  const max=Math.max(1,...pontos.map(p=>p[1]));
+  const pontosXY=pontos.map(([,v],i)=>[8+284*i/(pontos.length-1),88-80*v/max]);
+  svg.innerHTML='<polyline fill="none" stroke="currentColor" stroke-width="2" points="'+pontosXY.join(' ')+'"/>'+pontosXY.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="currentColor"/>').join('');
+  out.append(svg);
+}
+function resumoSemana(media,data,render){
+  const inicio=new Date(data+'T12:00:00');inicio.setDate(inicio.getDate()-(inicio.getDay()+6)%7);
+  const datas=Array.from({length:7},(_,i)=>chaveData(new Date(inicio.getFullYear(),inicio.getMonth(),inicio.getDate()+i)));
+  const box=document.createElement('section');box.className='painel';
+  const treinos=historico.filter(h=>datas.includes(dataHistorico(h)));
+  const completos=new Set(treinos.filter(h=>h.arquivado&&h.sessaoCompleta).map(idSessao));
+  const itens=datas.flatMap(itens82),total=soma82(itens),agua=datas.reduce((n,k)=>n+(extras.agua[k]||0),0);
+  const dia=k=>k.slice(5).split('-').reverse().join('/');
+  box.innerHTML='<h3>Semana de '+dia(datas[0])+' a '+dia(datas[6])+'</h3><div class="balancoSemana"><b>'+completos.size+' treinos</b><b>'+treinos.reduce((n,h)=>n+(h.registros?.length||0),0)+' séries</b><b>'+numero(agua/1000,2)+' L</b></div>';
+  const p=document.createElement('p');
+  p.textContent=itens.length?'Consumo registrado em '+datas.filter(k=>itens82(k).length).length+' de 7 dias · '+total.map((v,i)=>rotulos82[i]+' '+(v===null?'incompleto':numero(v,i?1:0)+(i?' g':' kcal'))).join(' · '):'Sem alimentos registrados nesta semana.';
+  box.append(p,botao('Reiniciar progressão',()=>{
+    if(registrosAbertos().size)return alert('Finalize os registros em aberto antes de reiniciar.');
+    if(!gravavel()||!confirm('Voltar ao treino A e zerar o contador de progressão? O histórico e as cargas serão preservados.'))return;
+    const antes=instantaneo();delete extras.curto;rotacao={};
+    if(!gerar(validarPerfil(),false)||salvarLocal()===false){restaurarSessao(antes);return}
+    consulta=null;descanso=false;mostrar();render();
+  }));
+  media.prepend(box);
+}
+function atualizarAviso(){
+ const el=$('lembreteBackup');
+ el.hidden=!perfil||!$('form').hidden||!$('guardar').checked||Date.now()-(extras.backup||0)<7*86400000;
+}
+$('lembreteBackup').append('Backup semanal · Guarde uma cópia dos seus registros. ',botao('Exportar backup',exportarTudo));
+function estadoRede(){
+ const el=$('estadoOffline');
+ el.textContent=(!document.querySelector('link[rel=manifest]')?'Offline completo · vídeos incluídos':(navigator.onLine?'Online':'Sem rede'));
+ if(document.querySelector('link[rel=manifest]')&&window.caches){
+   caches.match(new URL('index.html',location.href).href).then(async hit=>{
+     if(!hit)return;
+     const ids=await caches.keys();
+     const cacheId=ids.find(id=>id.startsWith(new URL('.',location.href).href+'::ritmo-app-cache-'));
+     if(!cacheId)return;
+     const urls=new Set((await (await caches.open(cacheId)).keys()).map(x=>x.url));
+     const total=Object.values(imagens).filter(x=>urls.has(new URL(x.mp4,location.href).href)).length;
+     el.textContent='App offline disponível · '+total+' de '+Object.keys(imagens).length+' vídeos salvos';
+   }).catch(()=>{});
+ }
+}
+estadoRede();
+for(const evento of ['online','offline'])window.addEventListener(evento,estadoRede);
+if(document.querySelector('link[rel=manifest]')&&navigator.serviceWorker){
+ navigator.serviceWorker.ready.then(estadoRede);
+ let atrasoRede;
+ $('modal').addEventListener('close',()=>{clearTimeout(atrasoRede);atrasoRede=setTimeout(estadoRede,500)});
+}
+
+let metasAtivas=null;
+const novoDia=()=>({meta:[...livro.padrao],ref:['Café da manhã','Almoço','Jantar'].map(nome=>({nome,itens:[]}))});
+function assinaturaPerfil(){
+ return [perfil.idade,perfil.h,perfil.peso,perfil.sexo,val('obj'),val('atividade'),$('deficit').checked].join('|');
+}
+function sincronizarMeta(d){
+ if(d.manual)return;
+ if(!metasAtivas||d.concluida!==assinaturaPerfil())delete d.concluida;
+ if(!d.concluida)d.meta=metasAtivas?.slice()||[0,0,0,0,0];
+}
+function fixarConclusao(){
+ const k=hoje82(),d=livro.dias[k]||novoDia();
+ if(!d.manual&&metasAtivas)livro.dias[k]={...d,meta:metasAtivas.slice(),concluida:assinaturaPerfil()};
+}
+let ultimoDia=hoje82();
+function conferirData(){
+ const hoje=hoje82();
+ if(hoje===ultimoDia||$('box82')?.open)return;
+ const acompanhar=data82===ultimoDia;ultimoDia=hoje;
+ if(acompanhar)data82=hoje;
+ if(!perfil)return;
+ atualizarAviso();metricas();
+ if(!$('diario').hidden)diario82();
+ if(!$('historico82').hidden)abrirCalendario();
+}
+window.addEventListener('focus',conferirData);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)conferirData()});
+setInterval(conferirData,30000);
 
 // inicio.js
 let dados = null;

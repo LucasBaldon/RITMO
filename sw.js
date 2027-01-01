@@ -1,6 +1,6 @@
 const scope=self.registration.scope;
 const prefix=scope+'::ritmo-app-cache-';
-const cacheId=prefix+'a3132556a998a094';
+const cacheId=prefix+'316e54ec3d33d607';
 const files=(["index.html", "app.webmanifest", "192.png", "512.png"]).map(path=>new URL(path,scope).href);
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(cacheId).then(cache=>cache.addAll(files)));
@@ -33,7 +33,7 @@ self.addEventListener('fetch',event=>{
   const url=new URL(event.request.url);
   if(event.request.method!=='GET'||!url.href.startsWith(scope))return;
   url.search='';url.hash='';
-  const key=url.href===scope?files[0]:url.href;
+  const key=(url.href===scope||url.href===scope+'RITMO_8.1.html')?files[0]:url.href;
   if(key===files[0]){event.respondWith(pagina(event.request,key));return}
   if(/^media\/[a-f0-9]{24}\.(mp4|webm)$/.test(key.slice(scope.length))){event.respondWith(clipe(event.request,key));return}
   if(files.includes(key)){

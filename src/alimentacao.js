@@ -18,12 +18,12 @@ $("diaMacro").onchange=()=>{
   consulta=descanso?null:Number(val("diaMacro"));
   alimentacao();
 };
-function estimarDia(basal, sessao) {
+function estimarDia(basal, sessao, repouso=descanso) {
   // IDs antigos mantidos para importar perfis já salvos.
   const fator={"1.4":1.20,"1.55":1.35,"1.75":1.50,"2.1":1.70}[val("atividade")];
   const rotina = basal * fator;
-  const minutos = descanso ? 0 : sessao.tempo / 60 + sessao.cardio;
-  const adicional = descanso ? 0 : Math.max(0, sessao.kcal - (rotina * minutos) / 1440);
+  const minutos = repouso ? 0 : sessao.tempo / 60 + sessao.cardio;
+  const adicional = repouso ? 0 : Math.max(0, sessao.kcal - (rotina * minutos) / 1440);
   return { rotina, adicional, dia: rotina + adicional };
 }
 // Parte comestível por 100 g. Nome, P, C total, G, kcal, fibras, fonte.
@@ -84,7 +84,21 @@ function opcoesMenu(){
   const proteina=escolher('fonte',['frango','carne','peixe','firme','soja','tofu']);
   return {base,proteina,evitar};
 }
-function montarMenu(meta, extra, energia=energiaMenu(meta)) {
+function montarMenu(meta,extra,energia=energiaMenu(meta)){
+  const menu=montarBase(meta,extra,energia);
+  if(menu.total[4]>energia*.021){
+    let melhor=menu;
+    for(const trocar of [false,true]){
+      const pratos=menu.pratos.map(([nome,itens])=>[nome,itens.map(([k,g])=>[trocar&&k==='lentilha'&&!itens.some(([id])=>id==='arroz')?'arroz':k,g])]);
+      const total=ajustarPorcoes(pratos,menu.pos,[...meta,energia],trocar ? .42 : .72);
+      if(total[4]<melhor.total[4]&&dentroDoPlano(total,meta,energia))melhor={pratos,pos:menu.pos,total};
+      if(melhor.total[4]<=energia*.021)break;
+    }
+    return melhor;
+  }
+  return menu;
+}
+function montarBase(meta, extra, energia) {
   const {base,proteina,evitar}=opcoesMenu();
   if(!proteina)return {pos:[],pratos:[],total:[0,0,0,0,0],indisponivel:true};
 
@@ -165,14 +179,14 @@ function montarMenu(meta, extra, energia=energiaMenu(meta)) {
     total=ajustar();
   }
   if(meta.some((g,i)=>Math.abs(total[i]-g)>g*.085)||Math.abs(total[3]-energia)>24){
-    total=ajustarPorcoes(pratos,pos,alvoDia,.065);
+    total=ajustarPorcoes(pratos,pos,alvoDia);
   }
   // Reequilibre pratos de baixa densidade sem exceder os limites de massa.
   if(total[3]<energia-25){
     const copia=JSON.parse(JSON.stringify(pratos));
     const lanche=copia.find(([nome])=>nome==="Jantar")[1];
     if(!lanche.some(([k])=>k==="arroz"))lanche.push(["arroz",90]);
-    const novo=ajustarPorcoes(copia,pos,alvoDia,.05);
+    const novo=ajustarPorcoes(copia,pos,alvoDia);
     if(Math.abs(novo[3]-energia)<Math.abs(total[3]-energia)
        && meta.every((g,i)=>Math.abs(novo[i]-g)<=g*.10))return {pos,pratos:copia,total:novo};
   }
@@ -181,9 +195,9 @@ function montarMenu(meta, extra, energia=energiaMenu(meta)) {
 
 // Mínimos quadrados com limites por porção e por prato. A meta de energia
 // é independente dos três macros. O pós já está fixado no saldo inicial.
-function ajustarPorcoes(pratos,pos,alvo,pesoFibra=.12){
+function ajustarPorcoes(pratos,pos,alvo,pesoFibra=.33){
   // Referência de fibras usada como preferência leve, sem limite clínico.
-  pesoFibra=Math.max(pesoFibra,.33);
+
   const referenciaFibra=alvo[3]*.014;
   const escala=[1.05/alvo[0],1.06/alvo[1],1/alvo[2],8/alvo[3],pesoFibra/referenciaFibra];
   const saldo=somaMenu(pos).map((v,i)=>(v-(alvo[i]??referenciaFibra))*escala[i]);
@@ -448,7 +462,25 @@ function painelMacros(dia, peso, o) {
 }
 
 let metasPlano=null;
+function referenciaDoDia(dia){
+  const {idade,imc,peso,o}=perfil;
+  const podeReduzir=idade>=18&&idade<60&&imc>=25&&+val("obj")===1&&!positivo()&&dia*.9>=1600&&dia<=4500;
+  const reduzir=podeReduzir&&$("deficit").checked;
+  const alvo=reduzir?dia*.9:dia;
+  const proporcao=peso*o.proteina_kg*4/alvo;
+  const ref=idade>=18&&imc>=18.5&&imc<30&&dia>=1600&&dia<=4500&&proporcao>=.15&&proporcao<=.3;
+  return {podeReduzir,reduzir,ref,planoDia:ref?painelMacros(alvo,peso,o):referenciaMacros(perfil,alvo)};
+}
+const metasDe=plano=>plano&&perfil.idade>=18?[plano.energia,...plano.meta,plano.energia*.014].map(Math.round):null;
+const basalPerfil=({peso,h,idade,sexo})=>10*peso+6.25*h-5*idade+(sexo==='M'?5:-161);
 function alimentacao() {
+  calcularAlimentacao();
+  if(!perfil)return;
+  metasAtivas=descanso||consulta!==null?
+    metasDe(referenciaDoDia(estimarDia(basalPerfil(perfil),agenda[atual],false).dia).planoDia):metasPlano;
+  const d=livro.dias[hoje82()];if(d)sincronizarMeta(d);
+}
+function calcularAlimentacao() {
   metasPlano=null;
   opcoesMenu();
   $("diaLabel").hidden = !perfil;
@@ -474,7 +506,7 @@ function alimentacao() {
   let { idade, h, peso, sexo, imc, faixa, o } = perfil;
   $("nomeRotina").textContent =
     idade < 18 ? "Atividade habitual da semana, incluindo treinos" : "Atividade diária fora do treino";
-  let basal = 10 * peso + 6.25 * h - 5 * idade + (sexo === "M" ? 5 : -161),
+  let basal = basalPerfil(perfil),
     adulto = idade >= 18;
   const sessao=agenda[consulta??atual];
   const { dia, rotina, adicional } = estimarDia(basal, sessao);
@@ -508,22 +540,12 @@ function alimentacao() {
     html +=
       "<p>Na adolescência, o crescimento altera as necessidades de energia. Para avaliar o IMC e planejar a alimentação, procure acompanhamento profissional.</p>";
   if(val("dietaTipo")==="vegana")html+="<p><b>Vitamina B12</b> · O cardápio não calcula B12. Planeje uma fonte confiável, como alimentos fortificados ou suplementação orientada por nutricionista.</p>";
-  const podeReduzir=adulto&&idade<60&&imc>=25&&+val("obj")===1&&!positivo()&&dia*.9>=1600&&dia<=4500;
+  const {podeReduzir,reduzir,ref,planoDia}=referenciaDoDia(dia);
   $("deficitBox").hidden=!podeReduzir;
-  if(!podeReduzir&&$("deficit").checked){
+  if(!podeReduzir&&$("deficit").checked&&!descanso&&consulta===null){
     $("deficit").checked=false;
     html+="<p>A redução foi desativada porque a referência atual mudou. Confira a nova estimativa.</p>";
   }
-  const reduzir=podeReduzir&&$("deficit").checked;
-  const alvoDia=reduzir?dia*.9:dia;
-  let ref =
-    idade >= 18 &&
-    imc >= 18.5 &&
-    imc < 30 &&
-    dia >= 1600 &&
-    dia <= 4500 &&
-    (peso * o.proteina_kg * 4) / alvoDia >= 0.15 &&
-    (peso * o.proteina_kg * 4) / alvoDia <= 0.3;
   if(!descanso){
     const e=energiaDaSessao(sessao,peso);
     html+='<p class="muted" id="gastoInicio">Aquecimento de '+relogio(sessao.aquecimento)+' ≈ '+sessao.kcalInicio+' kcal · Musculação com pausas ≈ '+numero(e.resistido)+' kcal · Cardio ≈ '+numero(e.aerobico)+' kcal. O total já inclui as três partes, com arredondamento.'+(sessao.extra?' O cardio inclui '+relogio(sessao.extra)+' de caminhada leve.':'')+' </p>';
@@ -535,8 +557,8 @@ function alimentacao() {
     return;
   }
   html += "<h3>Macronutrientes do dia</h3>";
-  const planoDia = ref ? painelMacros(alvoDia, peso, o) : referenciaMacros(perfil, alvoDia);
-  if(adulto)metasPlano=[planoDia.energia,...planoDia.meta,planoDia.energia*.014].map(Math.round);
+
+  metasPlano=metasDe(planoDia);
   html+="<p><b>"+(!adulto?"Cardápio ilustrativo":reduzir?"Simulação com redução de 10%":"Cardápio de manutenção")+" · ≈ "+numero(planoDia.energia)+" kcal</b></p>";
   if(!descanso&&adulto)
     html+='<p class="muted">O cálculo do dia já considera o aquecimento. '+(ref?'A proteína segue o peso e o objetivo. Carboidratos e gorduras acompanham a energia estimada.':'As proporções usam a energia estimada do dia.')+'</p>';

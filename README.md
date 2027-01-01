@@ -14,6 +14,11 @@ Aplicativo de portfólio de **Lucas Baldon do Nascimento** para planejar treinos
 
 ## O que mudou
 
+- Treino reduzido por sessão, indicador de tempo e sugestão de divisão semanal. A caminhada opcional fica limitada a 15 minutos. A duração solicitada é um teto.
+- O diário mantém as metas do treino concluído, permite fixá-las e acompanha a mudança de data. A prévia de outro dia não substitui a meta atual. Há trocas de refeições completas quando os filtros, porções e margens de energia e macronutrientes permitem.
+- O histórico reúne resumo semanal, curva de cargas e reinício da progressão sem excluir registros. A exclusão dos treinos corrige o contador de progressão.
+- Indicador offline, cache do endereço da versão, carregamento das imagens de apoio sob demanda e lembrete semanal de backup no app com salvamento ativo.
+
 - O diário permite excluir um item, uma refeição inteira ou a última refeição do dia. A confirmação aparece dentro do aplicativo. Alterações no cadastro preservam consumos anteriores. A lista de compras foi retirada.
 - O treino prioriza compostos antes de isolados, reduz variantes repetidas e corrige a seleção em Puxar e Ombros e costas. O painel semanal mostra o volume planejado. O volume varia com o tempo, os filtros e a experiência.
 - Os filtros alimentares incluem soja, castanhas e peixe. Ao evitar amendoim o plano também exclui castanhas. O plano vegano inclui um lembrete sobre B12. A estimativa de gasto desconta a atividade habitual correspondente ao tempo de treino.
@@ -44,6 +49,7 @@ python -m pip install playwright
 python -m playwright install chromium
 python tests/diario.py
 python tests/retomar.py
+python tests/equilibrio.py
 ```
 
 A verificação de integridade compara a distribuição publicada, os vídeos, a sintaxe e o ZIP. A regressão do diário percorre exclusões, cancelamento, recarga e trocas de porção em 390 e 1.440 pixels. As capturas e os relatórios de builds antigas em `docs/` são registros históricos.
@@ -53,3 +59,4 @@ A verificação de integridade compara a distribuição publicada, os vídeos, a
 O projeto é educativo. As demonstrações são ilustrações. A triagem e os filtros de movimento não garantem segurança individual. O gasto energético, as porções e as metas são estimativas. O diário manual não filtra alérgenos. Confira os rótulos e o risco de contaminação cruzada. Algumas combinações de restrições deixam o plano sem uma fonte principal disponível e, nesse caso, o cardápio é ocultado.
 
 Leituras sobre [treino de força para jovens](https://www.mayoclinic.org/healthy-lifestyle/tween-and-teen-health/in-depth/strength-training/art-20047758), [atividade física e equilíbrio para pessoas idosas](https://www.cdc.gov/physical-activity-basics/guidelines/older-adults.html) e [triagem antes do exercício](https://www.exerciseismedicine.org/assets/page_documents/EIM%20exercise%20preparticipation%20screening.pdf). As regras específicas do aplicativo são escolhas de implementação.
+

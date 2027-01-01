@@ -80,9 +80,10 @@ function demonstrar(id,media){
  const textos=bloco.querySelectorAll('p span');
  textos[0].textContent=dica.fazer;textos[1].textContent=dica.evitar;
  const quadros=document.createElement('details');quadros.innerHTML='<summary>Ver posições estáticas</summary><div class="pair"></div>';
- item.frames.forEach((src,i)=>{
-   const img=new Image();img.src=src;img.alt=nome+' · '+(i?'segunda posição':'início');quadros.lastChild.append(img);
+ item.frames.forEach((_,i)=>{
+   const img=new Image();img.loading='lazy';img.decoding='async';img.alt=nome+' · '+(i?'segunda posição':'início');quadros.lastChild.append(img);
  });
+ quadros.ontoggle=()=>{if(quadros.open)quadros.querySelectorAll('img').forEach((img,i)=>{if(!img.hasAttribute('src'))img.src=item.frames[i]})};
  bloco.append(quadros);media.append(bloco);carregar();
 }
 

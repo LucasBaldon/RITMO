@@ -88,6 +88,8 @@ function controlesSessao() {
     for (let i = 0; i < s.itens.length; i++) feitos.delete(atual + "-" + i);
     ciclos[s.dia] = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);
     indiceFoco=0;
+    if(completo)fixarConclusao();
+    if(s.original){agenda[atual]=s.original;delete extras.curto}
     if(completo){
       rotacao.concluidos++;
       descanso=false;consulta=null;

@@ -2,6 +2,15 @@
 
 ## 8.1 · 31/12/2026
 
+### Atualização de 01/01/2027
+
+- Treino reduzido por sessão, indicador de tempo e sugestão de divisão semanal. A caminhada opcional fica limitada a 15 minutos. A duração solicitada é um teto.
+- O diário mantém as metas do treino concluído, permite fixá-las e acompanha a mudança de data. A prévia de outro dia não substitui a meta atual. Há trocas de refeições completas quando os filtros, porções e margens de energia e macronutrientes permitem.
+- O histórico reúne resumo semanal, curva de cargas e reinício da progressão sem excluir registros. A exclusão dos treinos corrige o contador de progressão.
+- Indicador offline, cache do endereço da versão, carregamento das imagens de apoio sob demanda e lembrete semanal de backup no app com salvamento ativo.
+
+### Publicação inicial
+
 - Diário alimentar com metas do plano, alimentos personalizados e confirmação interna ao excluir itens ou refeições. O dia pode ficar vazio. As trocas de porções continuam disponíveis sem lista de compras.
 - Correções em Puxar e ABCD, ordem de exercícios, volume do PPL, calistenia, esforço e conclusão por séries. A finalização fica após os exercícios.
 - Revisão da estimativa de gasto, porções, filtros alimentares, fibras e lembrete de B12.
@@ -58,3 +67,4 @@ Rotação por conclusão, carga decimal, triagem e adaptações, filtros aliment
 ## 2026.12.29.2 · Distribuição pública de referência
 
 Hidratação junto aos macros e ajuste de gasto ao incluir ou remover caminhada. [Pacote anterior](https://github.com/LucasBaldon/RITMO/raw/e22ca9fe7b56d40f41478d6d86efa5ef5232571f/builds/RITMO-2026.12.29.2.zip).
+

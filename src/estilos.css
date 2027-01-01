@@ -235,3 +235,11 @@ header{max-width:960px;gap:8px}header .brand{margin-right:auto}
 #itens81 button{display:block;margin:5px 0;text-align:left}
 @media(max-width:530px){.capa81{padding:14px;gap:9px;grid-template-columns:1.3fr 1fr}.capa81>div+div{padding-left:10px}#hoje81 .capa81 button{padding:6px 8px}#res81{font-size:12px}.barra81 b{width:100%}}
 @media print{#hoje81,.nota{display:none!important}}
+
+#estadoOffline{display:block;font-weight:650;letter-spacing:.02em;margin:8px 0 14px}
+#lembreteBackup:not([hidden]),.balancoSemana{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.ajusteSessao input{max-width:120px;margin:8px 0}
+.ajusteSessao button,#trocasMenu button{margin:6px 4px 4px 0}
+#trocasMenu select{min-width:0;max-width:100%;margin:5px 0}
+.balancoSemana b{background:#549e921a;border-radius:12px;flex:auto;padding:10px;text-align:center}
+#grafico svg{display:block;width:100%;max-width:440px;margin:auto;color:var(--ink,currentColor)}
