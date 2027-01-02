@@ -15,7 +15,7 @@ function ferramentasMenu(menu,meta,energia,original){
     for(const novo of grupo){
       if(evitar.has(novo)||itens.some(([id])=>id===novo))continue;
       const peso=Math.round(g*tabela[k][4]/tabela[novo][4]);
-      if(["Almoço","Jantar"].includes(nome)&&["frango","peixe","carne","soja","tofu","firme"].includes(novo)&&peso<80)continue;
+      if(peso<pisoPrato(nome,novo))continue;
       if(peso<1||peso>tetos[novo]||itens.reduce((n,x)=>n+x[1],0)-g+peso>650)continue;
       const copia=JSON.parse(JSON.stringify(pratos));
       copia[p][1][i]=[novo,peso];

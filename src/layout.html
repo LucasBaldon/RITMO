@@ -4,7 +4,20 @@
 <meta name="theme-color" content="#172338"><title>Ritmo | Treino e alimentação</title>
 
 <style>/* ESTILOS */</style>
-<header><div class="brand"><i class="logo"></i>RITMO</div><button class="compact" id="tema" type="button" aria-pressed="false">Modo escuro</button><button class="compact" id="btPriv" aria-controls="extra">Privacidade</button></header>
+<header><div class="brand"><i class="logo"></i>RITMO<button id="abrirApp" type="button" aria-label="Instalar RITMO e baixar vídeos" title="Instalar RITMO"><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button></div><button class="compact" id="tema" type="button" aria-pressed="false">Modo escuro</button><button class="compact" id="btPriv" aria-controls="extra">Privacidade</button></header><dialog id="instalarApp" aria-labelledby="tituloApp">
+<div class="row"><b class="seloApp">RITMO · 8.1</b><button id="sairApp" aria-label="Fechar instalação">×</button></div>
+<h2 id="tituloApp">Leve o RITMO com você</h2>
+<div id="instAndroid"><p>Android 8 ou superior · Prévia assinada para testes. O app abre o site oficial no navegador padrão. A primeira abertura requer conexão e a barra do navegador pode aparecer.</p>
+<button id="apkApp">Baixar APK · {{PESO_APK}} MB</button></div>
+<p id="instApple">No Safari, toque em Compartilhar e escolha Adicionar à Tela de Início.</p>
+<div class="painel"><b>Seu progresso</b><p id="continuidade"></p>
+<button id="salvarAntes">Exportar backup</button> <button id="importarApp">Restaurar backup</button>
+<small id="statusTransferencia" role="status"></small></div>
+<b>Vídeos offline</b><progress id="barraMidias" aria-label="Vídeos disponíveis"></progress>
+<small id="statusMidias" role="status"></small>
+<button id="baixarMidias" hidden>Baixar todos os vídeos</button>
+</dialog>
+
 <aside id="versaoNova" class="painel" hidden></aside><div id="conflito" role="alert" class="painel" hidden></div><main id="fluxo"><small id="estadoOffline"></small><div id="lembreteBackup" class="painel" hidden></div><p id="avisoLocal" role="alert" hidden></p><form id="form" novalidate=""><div class="row"><h2 id="etapa" tabindex="-1">Seu perfil</h2><button class="compact" type="button" id="limparPerfil" aria-haspopup="dialog">Limpar</button></div>
 <p class="intro">Preencha seus dados e confira as opções para montar seu plano.</p><div class="row fields"><label>Idade<input id="idade" inputmode="numeric" maxlength="64" placeholder="Anos"/></label><label>Sexo<select id="sexo"><option value="">Selecione</option><option value="M">Masculino</option><option value="F">Feminino</option></select></label></div>
 <div class="row fields"><label>Altura (m ou cm)<input id="altura" inputmode="decimal" maxlength="64" placeholder="1,70"/></label><label>Peso (kg)<input id="peso" inputmode="decimal" maxlength="64" placeholder="70,5"/></label></div>
@@ -12,6 +25,7 @@
 <div class="localbox"><label><input type="checkbox" id="guardar"> Salvar neste navegador</label><small id="localstatus">Opcional. Sem conta ou servidor.</small></div><label><span id="textoRotina">Atividade diária fora do treino</span><select id="rotinaPerfil"></select></label><label>Objetivo<select id="obj"></select></label>
 <div class="row fields"><label>Dias por semana<select id="dias"><option>2</option><option selected="">3</option><option>4</option><option>5</option><option>6</option></select></label><label>Duração (min)<input id="tempo" type="number" value="60" min="30" max="120" step="1" inputmode="numeric" aria-describedby="tempoAjuda"></label></div>
 <small id="tempoAjuda" style="display:block;margin:6px 0">De 30 a 120 minutos, incluindo pausas. O tempo é um limite. Planos adaptados ou leves podem terminar antes.</small>
+<label id="escolhaCardio">Cardio para força e hipertrofia<select id="minCardio"><option value="auto">Automático · até 15 min</option><option value="0">Sem cardio</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="45">45 min</option></select><small>Incluído na duração total. O limite é de 37,5% da sessão, até 45 min em 2 h. As adaptações podem reduzir o cardio.</small></label>
 <div id="atalhos" aria-label="Durações rápidas"><button type="button" data-min="30">30</button><button type="button" data-min="45">45</button><button type="button" data-min="60">60</button><button type="button" data-min="90">90</button><button type="button" data-min="120">2 h</button></div>
 <label>Preferência de exercícios<select id="modalidade"><option value="misto">Misto</option><option value="cal">Calistenia</option><option value="livre">Pesos livres</option><option value="maq">Máquinas e polias</option></select></label><p id="equipamento" class="muted" style="margin-top:6px"></p><label>Divisão<select id="div"></select></label><small id="guiaDiv" style="display:block;margin-top:6px"></small><details style="padding:10px;margin-top:10px"><summary>Divisões por frequência</summary><p>2 dias · Full Body, Upper / Lower ou Push / Pull</p><p>3 dias · Full Body ou PPL</p><p>4 dias · Upper / Lower ou Push / Pull</p><p>5 dias · Upper / Lower + PPL ou por músculos</p><p>6 dias · PPL em dois ciclos</p><p>Você também pode dividir por letras. Altere os dias por semana para ver outras divisões.</p></details><p id="aviso" role="status" style="color:var(--lim);margin-top:10px"></p><p id="erro" role="alert"></p><noscript>Ative o JavaScript para usar o RITMO.</noscript><p id="carregando" hidden></p>
 <fieldset class="seguro"><legend>Antes de treinar</legend>

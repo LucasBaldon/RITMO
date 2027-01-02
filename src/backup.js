@@ -1,7 +1,11 @@
 function preferenciasAtuais(){
- return {movimentos:movimentos(),tipo:val('dietaTipo'),base:val('basePrato'),proteina:val('fonte'),deficit:$('deficit').checked};
+ return {minCardio:val("minCardio"),movimentos:movimentos(),tipo:val('dietaTipo'),base:val('basePrato'),proteina:val('fonte'),deficit:$('deficit').checked};
+}
+function preferenciaCardio(v){
+ return [...$('minCardio').options].some(op=>op.value===v)?v:'auto';
 }
 function aplicarPreferencias(p={}){
+ $('minCardio').value=preferenciaCardio(p.minCardio);
  aplicarMovimentos(p.movimentos);
  $('dietaTipo').value=['vegetariana','vegana'].includes(p.tipo)?p.tipo:'livre';
  opcoesMenu();
@@ -62,7 +66,7 @@ function validarCompleto(texto){
    !['arroz','macarrao','mandioca','batata'].includes(p.base)||
    !['frango','carne','peixe','firme','soja','tofu', ''].includes(p.proteina)||
    [p.deficit,d.escuro,d.posLiquido].some(v=>typeof v!=='boolean'))throw Error('Preferências');
- const preferencias={movimentos:p.movimentos,tipo:p.tipo,base:p.base,proteina:p.proteina,deficit:p.deficit};
+ const preferencias={minCardio:preferenciaCardio(p.minCardio),movimentos:p.movimentos,tipo:p.tipo,base:p.base,proteina:p.proteina,deficit:p.deficit};
  const existe=k=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(D.ex,k);
  function codigo(chave){
    if(typeof chave!=='string'||chave.length>1800)throw Error("Identificador");

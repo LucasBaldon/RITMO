@@ -13,7 +13,7 @@ button:disabled{opacity:.65}small{color:#526081;letter-spacing:.08em}
 <main><small>RITMO · BUILD {{VERSAO}}</small>
 <h1>Seu treino offline</h1>
 <p>O pacote inclui os 69 vídeos. Extraia o ZIP e abra <strong>Ritmo_Local.html</strong> no navegador. Para levar seu histórico, exporte um backup no site e restaure na cópia local.</p>
-<button id="baixar">Baixar ZIP · 12,75 MB</button>
+<button id="baixar">Baixar ZIP · {{TAMANHO}} MB</button>
 <p role="status" id="estado"></p><a href="../">Abrir o RITMO online</a>
 </main>
 <script>
@@ -24,7 +24,7 @@ btn.onclick=async()=>{
   msg.textContent="Preparando o arquivo…";
   try{
     const partes=await Promise.all([1,2].map(async i=>{
-      const r=await fetch(nome+".part"+i);
+      const r=await fetch(nome+".part"+i,{cache:"no-cache"});
       if(!r.ok)throw Error();
       return r.arrayBuffer();
     }));

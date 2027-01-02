@@ -85,18 +85,7 @@ function opcoesMenu(){
   return {base,proteina,evitar};
 }
 function montarMenu(meta,extra,energia=energiaMenu(meta)){
-  const menu=montarBase(meta,extra,energia);
-  if(menu.total[4]>energia*.021){
-    let melhor=menu;
-    for(const trocar of [false,true]){
-      const pratos=menu.pratos.map(([nome,itens])=>[nome,itens.map(([k,g])=>[trocar&&k==='lentilha'&&!itens.some(([id])=>id==='arroz')?'arroz':k,g])]);
-      const total=ajustarPorcoes(pratos,menu.pos,[...meta,energia],trocar ? .42 : .72);
-      if(total[4]<melhor.total[4]&&dentroDoPlano(total,meta,energia))melhor={pratos,pos:menu.pos,total};
-      if(melhor.total[4]<=energia*.021)break;
-    }
-    return melhor;
-  }
-  return menu;
+  return calibrarMenu(montarBase(meta,extra,energia),meta,energia);
 }
 function montarBase(meta, extra, energia) {
   const {base,proteina,evitar}=opcoesMenu();
@@ -195,16 +184,16 @@ function montarBase(meta, extra, energia) {
 
 // Mínimos quadrados com limites por porção e por prato. A meta de energia
 // é independente dos três macros. O pós já está fixado no saldo inicial.
-function ajustarPorcoes(pratos,pos,alvo,pesoFibra=.33){
+function ajustarPorcoes(pratos,pos,alvo,pesoFibra=.20){
   // Referência de fibras usada como preferência leve, sem limite clínico.
 
-  const referenciaFibra=alvo[3]*.014;
+  const referenciaFibra=alvo[3]*.016;
   const escala=[1.05/alvo[0],1.06/alvo[1],1/alvo[2],8/alvo[3],pesoFibra/referenciaFibra];
   const saldo=somaMenu(pos).map((v,i)=>(v-(alvo[i]??referenciaFibra))*escala[i]);
   const minimoBase=k=>Math.ceil(tetos[k]*(['frango','peixe','carne'].includes(k) ? .16 : .21));
   const vars=[];
   for(const [nome,itens] of pratos){
-    const minimo=k=>["Almoço","Jantar"].includes(nome)&&["frango","carne","peixe","tofu","soja","firme"].includes(k)?80:minimoBase(k);
+    const minimo=k=>Math.max(pisoPrato(nome,k),minimoBase(k));
     const grupo={massa:0};
     let reserva=itens.reduce((s,[k])=>s+minimo(k),0);
     for(const item of itens){

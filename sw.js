@@ -1,6 +1,6 @@
 const scope=self.registration.scope;
 const prefix=scope+'::ritmo-app-cache-';
-const cacheId=prefix+'316e54ec3d33d607';
+const cacheId=prefix+'6ba692a55dd6b6b8';
 const files=(["index.html", "app.webmanifest", "192.png", "512.png"]).map(path=>new URL(path,scope).href);
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(cacheId).then(cache=>cache.addAll(files)));

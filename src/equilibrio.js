@@ -80,7 +80,7 @@ function resumoSemana(media,data,render){
   const completos=new Set(treinos.filter(h=>h.arquivado&&h.sessaoCompleta).map(idSessao));
   const itens=datas.flatMap(itens82),total=soma82(itens),agua=datas.reduce((n,k)=>n+(extras.agua[k]||0),0);
   const dia=k=>k.slice(5).split('-').reverse().join('/');
-  box.innerHTML='<h3>Semana de '+dia(datas[0])+' a '+dia(datas[6])+'</h3><div class="balancoSemana"><b>'+completos.size+' treinos</b><b>'+treinos.reduce((n,h)=>n+(h.registros?.length||0),0)+' séries</b><b>'+numero(agua/1000,2)+' L</b></div>';
+  box.innerHTML='<h3>Semana de '+dia(datas[0])+' a '+dia(datas[6])+'</h3><div class="balancoSemana"><b>'+quantidade(completos.size,'treino','treinos')+'</b><b>'+quantidade(treinos.reduce((n,h)=>n+(h.registros?.length||0),0),'série','séries')+'</b><b>'+numero(agua/1000,2)+' L</b></div>';
   const p=document.createElement('p');
   p.textContent=itens.length?'Consumo registrado em '+datas.filter(k=>itens82(k).length).length+' de 7 dias · '+total.map((v,i)=>rotulos82[i]+' '+(v===null?'incompleto':numero(v,i?1:0)+(i?' g':' kcal'))).join(' · '):'Sem alimentos registrados nesta semana.';
   box.append(p,botao('Reiniciar progressão',()=>{
@@ -120,6 +120,7 @@ if(document.querySelector('link[rel=manifest]')&&navigator.serviceWorker){
  $('modal').addEventListener('close',()=>{clearTimeout(atrasoRede);atrasoRede=setTimeout(estadoRede,500)});
 }
 
+function quantidade(n,um,varios){return n+' '+(n===1?um:varios)}
 let metasAtivas=null;
 const novoDia=()=>({meta:[...livro.padrao],ref:['Café da manhã','Almoço','Jantar'].map(nome=>({nome,itens:[]}))});
 function assinaturaPerfil(){

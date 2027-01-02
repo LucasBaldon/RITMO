@@ -248,8 +248,64 @@ header{max-width:960px;gap:8px}header .brand{margin-right:auto}
 #trocasMenu select{min-width:0;max-width:100%;margin:5px 0}
 .balancoSemana b{background:#549e921a;border-radius:12px;flex:auto;padding:10px;text-align:center}
 #grafico svg{display:block;width:100%;max-width:440px;margin:auto;color:var(--ink,currentColor)}
+header .brand #abrirApp,#sairApp{display:inline-grid;place-items:center;flex:none;width:42px;height:42px;min-height:42px;padding:0;margin-left:5px;border-radius:50%;border:1px solid var(--line);background:transparent;color:inherit}
+#sairApp{font-size:24px}
+#instalarApp{max-height:90vh;overflow:auto;color:inherit;font-size:14px;line-height:1.55}
+#instalarApp h2{font-size:24px;line-height:1.2;margin:14px 0}
+#instalarApp button:not(#sairApp){width:100%;margin:5px 0}
+#instalarApp #apkApp,#instalarApp #baixarMidias{background:#4055c4;color:white}
+#instalarApp small{display:block;line-height:1.5;margin:7px 0;color:inherit}
+#instalarApp progress{width:100%;height:10px;accent-color:var(--lim)}
+#instalarApp .seloApp{letter-spacing:1.5px;color:var(--lim)}
+#instalarApp [hidden]{display:none!important}
+
+/* Em telas largas a ficha e os indicadores têm colunas independentes. */
+@media screen and (min-width:1100px){
+ body:has(#fluxo.pronto) header,#fluxo.pronto,#conflito{max-width:1480px;width:96%}
+ #fluxo.pronto{display:grid;grid-template-columns:minmax(0,1fr) minmax(600px,1.3fr);gap:14px 24px;align-items:center}
+ #fluxo.pronto>*{grid-column:1/-1}
+ #fluxo.pronto:has(#lembreteBackup:not([hidden])) #estadoOffline{grid-column:1;margin:0}
+ #fluxo.pronto #lembreteBackup{grid-column:2;margin:0;padding:7px 12px}
+ #lembreteBackup button{min-height:36px;padding:7px 12px}
+ #resultado .hero{padding:20px 26px;margin:0 0 14px}
+ #resultado #menu{margin:0 0 18px}
+ #work:not([hidden]){display:grid;grid-template-columns:minmax(0,2.1fr) minmax(335px,1fr);grid-template-rows:auto auto auto 1fr;gap:16px 22px;align-items:start}
+ #work>*{min-width:0}
+ #work>#tabs{grid-area:1/1;margin:0}
+ #work>#lista{grid-area:2/1/-1/2;margin:0}
+ #work>.painel:first-child{grid-area:1/2/3/3;margin:0;padding:20px;line-height:1.55}
+ #work #proximo{display:block;margin:8px 0}
+ #work #orientacao{margin-top:12px}
+ #work>#hoje81{grid-area:3/2;margin:0}
+ #hoje81 .capa81{grid-template-columns:1fr;gap:12px;padding:18px}
+ #hoje81 .capa81 strong{font-size:22px}
+ #info:not([hidden]),#diario:not([hidden]),#guia:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;column-gap:30px}
+ :is(#info,#diario,#guia)>*{grid-column:1/-1;min-width:0}
+ #info>#rotina,#info>#nutri{grid-column:1}
+ #info>#diaLabel,#info>#dieta{grid-column:2}
+ #guia>.grupoG{grid-column:auto}
+ #diario>#total82{grid-area:3/1/6/2}
+ #diario>#tools82{grid-area:3/2}
+ #diario>details:first-of-type{grid-area:4/2}
+ #diario>#refs82{grid-area:5/2}
+ #diario:not([hidden]){grid-template-rows:auto auto auto auto 1fr auto}
+ #historico82 .cal-grid{gap:10px}
+}
 </style>
-<header><div class="brand"><i class="logo"></i>RITMO</div><button class="compact" id="tema" type="button" aria-pressed="false">Modo escuro</button><button class="compact" id="btPriv" aria-controls="extra">Privacidade</button></header>
+<header><div class="brand"><i class="logo"></i>RITMO<button id="abrirApp" type="button" aria-label="Instalar RITMO e baixar vídeos" title="Instalar RITMO"><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button></div><button class="compact" id="tema" type="button" aria-pressed="false">Modo escuro</button><button class="compact" id="btPriv" aria-controls="extra">Privacidade</button></header><dialog id="instalarApp" aria-labelledby="tituloApp">
+<div class="row"><b class="seloApp">RITMO · 8.1</b><button id="sairApp" aria-label="Fechar instalação">×</button></div>
+<h2 id="tituloApp">Leve o RITMO com você</h2>
+<div id="instAndroid"><p>Android 8 ou superior · Prévia assinada para testes. O app abre o site oficial no navegador padrão. A primeira abertura requer conexão e a barra do navegador pode aparecer.</p>
+<button id="apkApp">Baixar APK · 1,04 MB</button></div>
+<p id="instApple">No Safari, toque em Compartilhar e escolha Adicionar à Tela de Início.</p>
+<div class="painel"><b>Seu progresso</b><p id="continuidade"></p>
+<button id="salvarAntes">Exportar backup</button> <button id="importarApp">Restaurar backup</button>
+<small id="statusTransferencia" role="status"></small></div>
+<b>Vídeos offline</b><progress id="barraMidias" aria-label="Vídeos disponíveis"></progress>
+<small id="statusMidias" role="status"></small>
+<button id="baixarMidias" hidden>Baixar todos os vídeos</button>
+</dialog>
+
 <aside id="versaoNova" class="painel" hidden></aside><div id="conflito" role="alert" class="painel" hidden></div><main id="fluxo"><small id="estadoOffline"></small><div id="lembreteBackup" class="painel" hidden></div><p id="avisoLocal" role="alert" hidden></p><form id="form" novalidate=""><div class="row"><h2 id="etapa" tabindex="-1">Seu perfil</h2><button class="compact" type="button" id="limparPerfil" aria-haspopup="dialog">Limpar</button></div>
 <p class="intro">Preencha seus dados e confira as opções para montar seu plano.</p><div class="row fields"><label>Idade<input id="idade" inputmode="numeric" maxlength="64" placeholder="Anos"/></label><label>Sexo<select id="sexo"><option value="">Selecione</option><option value="M">Masculino</option><option value="F">Feminino</option></select></label></div>
 <div class="row fields"><label>Altura (m ou cm)<input id="altura" inputmode="decimal" maxlength="64" placeholder="1,70"/></label><label>Peso (kg)<input id="peso" inputmode="decimal" maxlength="64" placeholder="70,5"/></label></div>
@@ -257,6 +313,7 @@ header{max-width:960px;gap:8px}header .brand{margin-right:auto}
 <div class="localbox"><label><input type="checkbox" id="guardar"> Salvar neste navegador</label><small id="localstatus">Opcional. Sem conta ou servidor.</small></div><label><span id="textoRotina">Atividade diária fora do treino</span><select id="rotinaPerfil"></select></label><label>Objetivo<select id="obj"></select></label>
 <div class="row fields"><label>Dias por semana<select id="dias"><option>2</option><option selected="">3</option><option>4</option><option>5</option><option>6</option></select></label><label>Duração (min)<input id="tempo" type="number" value="60" min="30" max="120" step="1" inputmode="numeric" aria-describedby="tempoAjuda"></label></div>
 <small id="tempoAjuda" style="display:block;margin:6px 0">De 30 a 120 minutos, incluindo pausas. O tempo é um limite. Planos adaptados ou leves podem terminar antes.</small>
+<label id="escolhaCardio">Cardio para força e hipertrofia<select id="minCardio"><option value="auto">Automático · até 15 min</option><option value="0">Sem cardio</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="45">45 min</option></select><small>Incluído na duração total. O limite é de 37,5% da sessão, até 45 min em 2 h. As adaptações podem reduzir o cardio.</small></label>
 <div id="atalhos" aria-label="Durações rápidas"><button type="button" data-min="30">30</button><button type="button" data-min="45">45</button><button type="button" data-min="60">60</button><button type="button" data-min="90">90</button><button type="button" data-min="120">2 h</button></div>
 <label>Preferência de exercícios<select id="modalidade"><option value="misto">Misto</option><option value="cal">Calistenia</option><option value="livre">Pesos livres</option><option value="maq">Máquinas e polias</option></select></label><p id="equipamento" class="muted" style="margin-top:6px"></p><label>Divisão<select id="div"></select></label><small id="guiaDiv" style="display:block;margin-top:6px"></small><details style="padding:10px;margin-top:10px"><summary>Divisões por frequência</summary><p>2 dias · Full Body, Upper / Lower ou Push / Pull</p><p>3 dias · Full Body ou PPL</p><p>4 dias · Upper / Lower ou Push / Pull</p><p>5 dias · Upper / Lower + PPL ou por músculos</p><p>6 dias · PPL em dois ciclos</p><p>Você também pode dividir por letras. Altere os dias por semana para ver outras divisões.</p></details><p id="aviso" role="status" style="color:var(--lim);margin-top:10px"></p><p id="erro" role="alert"></p><noscript>Ative o JavaScript para usar o RITMO.</noscript><p id="carregando" hidden></p>
 <fieldset class="seguro"><legend>Antes de treinar</legend>
@@ -1478,6 +1535,7 @@ function progresso() {
 let anterior = null;
 $("rotinaPerfil").innerHTML = $("atividade").innerHTML;
 function ajustarRotina() {
+  $('escolhaCardio').hidden=!['0','2'].includes(val('obj'));
   $("textoRotina").textContent =
     val("idade") && +val("idade") < 18
       ? "Atividade habitual da semana, incluindo treinos"
@@ -1514,7 +1572,7 @@ function restaurarCampos(d) {
 $("editar").onclick = () => {
   anterior = {
     aba:!$("diario").hidden?"diario":!$("historico82").hidden?"hist":!$("guia").hidden?"guia":!$("info").hidden,
-    gravida:val('gravida'),mov:movimentos(),perguntas:perguntasDOM.map(el=>el.value),ok:$("liberado").checked,
+    minCardio:val("minCardio"),gravida:val('gravida'),mov:movimentos(),perguntas:perguntasDOM.map(el=>el.value),ok:$("liberado").checked,
     dados: Object.fromEntries(campos.map((k) => [k, val(k)])),
     guardar: $("guardar").checked,
     status: $("localstatus").textContent,
@@ -1534,6 +1592,7 @@ $("cancelarEdicao").onclick = () => {
   }
   restaurarCampos(anterior.dados);
   $('gravida').value=anterior.gravida;
+  $("minCardio").value=anterior.minCardio;
   aplicarMovimentos(anterior.mov);
   perguntasDOM.forEach((el,i)=>el.value=anterior.perguntas[i]);
   $("liberado").checked=anterior.ok;avisoSaude();
@@ -2201,7 +2260,8 @@ function minutosIniciais(t,n,o,cardio) {
 }
 let caminhadas=new Set();
 function sobraCaminhada(s){
-  return permiteComplemento() ? Math.max(0,Math.min(900,s.contexto[2]*60-s.tempo-Math.round(60*s.cardioInfo.minutos),2700-Math.round(60*s.cardioInfo.minutos))):0;
+  if([0,2].includes(s.contexto[0])&&val("minCardio")!=="auto")return 0;
+  return s.cardioInfo.minutos>0&&permiteComplemento() ? Math.max(0,Math.min(900,s.contexto[2]*60-s.tempo-Math.round(60*s.cardioInfo.minutos),2700-Math.round(60*s.cardioInfo.minutos))):0;
 }
 function aplicarCaminhada(s){
   const livre=sobraCaminhada(s);
@@ -2286,6 +2346,7 @@ function blocoInicial(s) {
 // A mesma regra de carga e tempo atende ao planejamento e às trocas.
 // Agrupe variantes pelo movimento final, inclusive quando o aparelho muda.
 function familia(code){
+ if(code==='mesa_flexora'||code.includes('flexão de joelhos deslizando')||code==='posterior')return 'flexao-joelho';
  const padroes=[/panturrilha|calcanhar$|^ponta$/, /barra fixa/, /remada/, /puxada/, /agachamento (com halteres|goblet|sem carga)/,
  /supino[_ ]inclinado|flexão com pés/, /supino|flexão de braços/, /desenvolvimento|pike/,
  /crucifixo[_ ]inverso|elevação em T/, /lateral/, /abdominal|abdomen/, /ponte de glúteos|pélvica|pelvica/,
@@ -2313,8 +2374,9 @@ function prescricao(code,indice,nivel,objetivoId){
 }
 
 function avisoFiltros(s){
-  if(!s?.excluidos?.length)return "";
+  if(!s)return "";
   const faltam=s.alvos.filter(g=>!s.itens.some(x=>x[4]===nomesGrupo[g])).map(g=>nomesGrupo[g]);
+  if(!s.excluidos.length)return faltam.length?" Sem exercício direto para "+faltam.join(", ")+" nesta sessão. O tempo, a modalidade ou as trocas limitaram a seleção. Confira o volume da semana.":"";
   return " Movimentos excluídos pelos filtros ou adaptações deste dia — "+s.excluidos.join(", ")+". "+
     (faltam.length?"Sem exercício direto para "+faltam.join(", ")+". Consulte um profissional para adaptar a divisão. ":"")+
     "A sessão pode ser mais curta.";
@@ -2347,7 +2409,7 @@ function planejarSessao(bloco, nivel, objetivoId, minutosDisponiveis, modo) {
     if(filtrarVolume&&usados.has(g))return;
     usados.add(g);
     const ex={code,g,q:1,...prescricao(code,i,nivel,objetivoId)};
-    if (!focos.has(g) && !(corpo && [5, 6, 7].includes(g))) {
+    if (!focos.has(g)) {
       principais.push(ex);
       focos.add(g);
     } else extras.push(ex);
@@ -2363,10 +2425,14 @@ function planejarSessao(bloco, nivel, objetivoId, minutosDisponiveis, modo) {
       principais.push({code,g,pausa:75,reps:faixaApoio,tempo:40,q:1,comp:false});
     }
   }else{
+  // Reservar a barra supinada para bíceps e a remada para costas.
+  if(modo==="cal"&&alvos.includes(6)&&alvos.includes(2))incluir(8);
+  if(modo==="cal"&&alvos.includes(6))incluir(17);
   if(senior&&["misto","maq"].includes(modo)){
     for(const i of lista)incluir(i===10?11:i===8?9:i,"maq");
   }
   for (const i of lista) {
+    if(modo==="cal"&&alvos.includes(6)&&[6,7].includes(i))continue;
     if (modo === "cal" && i === 15) incluir(14);
     incluir(i);
   }
@@ -2395,6 +2461,17 @@ function planejarSessao(bloco, nivel, objetivoId, minutosDisponiveis, modo) {
     if(!principais.length)opcoes.slice(0,1).forEach(adicionar);
   }
   const cardioInfo=cardioPlano(objetivoId,nivel,minutosDisponiveis,bloco);
+  const opcional=[0,2].includes(objetivoId),preferencia=val('minCardio');
+  const manual=opcional&&preferencia!=='auto';
+  if(opcional){
+    const maximo=Math.floor(minutosDisponiveis*3/8);
+    const desejado=manual?Number(preferencia):Math.min(15,cardioInfo.minutos);
+    cardioInfo.minutos=Math.min(desejado,maximo);
+    if(manual){
+      cardioInfo.motivo+=' Preferência de '+desejado+' min, dentro do tempo disponível.';
+      if(!permiteComplemento())cardioInfo.minutos=Math.min(cardioInfo.minutos,15,cardioPlano(objetivoId,nivel,minutosDisponiveis,bloco).minutos);
+    }
+  }
   const cardioOriginal=cardioInfo.minutos;
   if(restrito()||temFiltro()||apoioPontual()||positivo()){
     cardioInfo.minutos=$("joelho").checked&&$("ombro").checked ? 0 : Math.min(15,cardioInfo.minutos);
@@ -2422,7 +2499,7 @@ function planejarSessao(bloco, nivel, objetivoId, minutosDisponiveis, modo) {
   }
   const peso=g=>prioridade(g)?4.8:auxiliar(g) ? (bloco.startsWith("abcd")?1:0.65):[0,2,3,4].includes(g)?1.3:1;
   const tetoGrupo=g=>prioridade(g)?10:auxiliar(g)?nivel+(bloco.startsWith("abcd")?3:2):7+nivel;
-  const limite=Math.min([0,9,11,12][nivel],Math.max(principais.length,alvos.length+2+nivel));
+  const limite=Math.min([0,corpo?10:9,11,12][nivel],Math.max(principais.length,alvos.length+2+nivel));
   const maxSeries=restrito()?Math.min(16,principais.length*2):[0,27,32,36][nivel];
   let series=exercicios.length;
   while(series<maxSeries){
@@ -2432,7 +2509,7 @@ function planejarSessao(bloco, nivel, objetivoId, minutosDisponiveis, modo) {
       if(restrito()&&(nova||e.q>=2))return;
       if(volumes[e.g]>=tetoGrupo(e.g))return;
       if(!nova&&e.q>=(prioridade(e.g)?4:Math.min(nivel+2,(e.comp?objetivo.series_comp:objetivo.series_iso)+nivel)))return;
-      const nota=volumes[e.g]/peso(e.g)+(nova?(volumes[e.g]?0.55:1.5):e.q*.22);
+      const nota=(nova&&!volumes[e.g]&&corpo?-1:0)+volumes[e.g]/peso(e.g)+(nova?(volumes[e.g]?0.55:1.5):e.q*.22);
       if(tempo+e.tempo+(nova?60:e.pausa)>disponivel)return;
       if(!best||nota<best.nota)best={e,nova,nota,custo:e.tempo+(nova?60:e.pausa)};
     }
@@ -2464,11 +2541,11 @@ function planejarSessao(bloco, nivel, objetivoId, minutosDisponiveis, modo) {
   const tetoOriginal = minutosDisponiveis<=90||temFiltro()||apoioPontual()||positivo()||restrito()||valLeve() ? cardio : Math.max(cardio,Math.floor(cardio+(45-cardio)*(minutosDisponiveis-90)/30));
   // Distribua apenas a folga em sessões longas, sem aumentar séries ou carga.
   const margemCardio=permiteComplemento()?Math.min(10,Math.max(0,Math.floor((minutosDisponiveis-60)/3))):0;
-  const tetoAerobico=Math.max(tetoOriginal,Math.min(30,cardio+margemCardio));
-  if(tetoAerobico>tetoOriginal&&total-tempo>cardio*60)cardioInfo.motivo+=" Parte do tempo livre foi reservada ao cardio.";
-  cardio=Math.min(tetoAerobico,(total-tempo)/60);
+  const tetoAerobico=opcional?cardio:Math.max(tetoOriginal,Math.min(30,cardio+margemCardio));
+  if(!opcional&&tetoAerobico>tetoOriginal&&total-tempo>cardio*60)cardioInfo.motivo+=" Parte do tempo livre foi reservada ao cardio.";
+  cardio=Math.max(0,Math.min(tetoAerobico,(total-tempo)/60));
   cardioInfo.minutos=cardio;
-  if(minutosDisponiveis>90&&!restrito()&&!temFiltro()&&!apoioPontual()&&!positivo()&&!valLeve())cardioInfo.motivo+=" O bloco aeróbico leva em conta o tempo disponível após o aquecimento, as séries e as pausas. Ajuste o ritmo à sua disposição.";
+  if(!opcional&&minutosDisponiveis>90&&!restrito()&&!temFiltro()&&!apoioPontual()&&!positivo()&&!valLeve())cardioInfo.motivo+=" O bloco aeróbico leva em conta o tempo disponível após o aquecimento, as séries e as pausas. Ajuste o ritmo à sua disposição.";
   exercicios.sort((a,b)=>Number(composto(b.code))-Number(composto(a.code)));
   const itens = exercicios.map((e) => [e.code, e.q, e.reps, e.pausa, nomesGrupo[e.g], e.tempo]);
   const distribuicao = volumes
@@ -2490,7 +2567,7 @@ function planejarSessao(bloco, nivel, objetivoId, minutosDisponiveis, modo) {
 }
 let ultimoPlano;
 function montar(divisao, diasNaSemana, nivel, objetivoId, minutos, modalidade) {
-  const chave = [divisao, diasNaSemana, nivel, objetivoId, minutos, modalidade, ...movimentos(),restrito(),assistido(),apoioPontual(),positivo(),val("idade")].join("/");
+  const chave = [divisao, diasNaSemana, nivel, objetivoId, minutos, modalidade,val("minCardio"), ...movimentos(),restrito(),assistido(),apoioPontual(),positivo(),val("idade")].join("/");
   if (ultimoPlano && ultimoPlano.chave === chave) return ultimoPlano.valor;
   const dias = rotinas[divisao] ? rotinas[divisao][2].slice(0, diasNaSemana) : modelosLetra[divisao];
   const valor = dias.map((b) => planejarSessao(b, nivel, objetivoId, minutos, modalidade));
@@ -2527,11 +2604,11 @@ function dur(s) {
   const tempoTexto = minutos + " min" + (segundos ? " " + segundos + " s" : "");
   return (
     s.itens.length +
-    " exercícios · " +
+    (s.itens.length===1?" exercício · ":" exercícios · ") +
     s.itens.reduce((a, x) => a + x[1], 0) +
-    " séries · ≈ " +
+    (s.itens.length===1&&s.itens[0][1]===1?" série · ≈ ":" séries · ≈ ") +
     tempoTexto +
-    (s.cardio ? " · " + relogio(60*s.cardio) + " de cardio incluídos" : "") +
+    (s.cardio ? " · Cardio incluído · " + relogio(60*s.cardio) : " · Sem cardio") +
     " · ≈ " + s.kcal + " kcal"
   );
 }
@@ -3176,7 +3253,7 @@ function registroDeSeries(linha,s,i){
       render();
     });
     const regs=h?.registros||[],max=Number(faixa.match(/\d+/g).pop());
-    msg.textContent=regs.length?regs.length+' de '+q+' séries registradas.':'';
+    msg.textContent=regs.length?regs.length+' de '+quantidade(q,'série registrada','séries registradas')+'.':'';
     if(!restrito()&&!guiado(k)&&!positivo()&&!valLeve()&&!k.startsWith('cal:')&&!faixa.endsWith(' s')&&regs.length>=q&&regs.every(r=>r.reps>=max&&r.esforco!=='Alta'&&r.carga>0)){
       msg.textContent+=+val('idade')>=60?' Repita a carga em outras sessões. Só depois, com controle e sem dor, avalie o menor aumento disponível.':' Se manteve a técnica sem dor, considere o menor aumento de carga disponível na próxima sessão.';
     }
@@ -3435,6 +3512,75 @@ function adaptarLista(lista){
 }
 
 
+// porcoes.js
+const principalDia=nome=>nome==='Almoço'||nome==='Jantar';
+const principaisProteicas=['frango','carne','peixe','soja','tofu','firme'];
+function pisoPrato(nome,k){
+ if(!principalDia(nome))return 0;
+ if(k==='ovo')return 50;
+ if(['cenoura','brocolis',...principaisProteicas].includes(k))return 80;
+ if(['lentilha','feijao'].includes(k))return 65;
+ return 0;
+}
+// Compara possibilidades mantendo as metas, a fonte principal e as restrições.
+function calibrarMenu(menu,meta,energia){
+ if(menu.indisponivel)return menu;
+ const alvo=[...meta,energia];
+ const erro=t=>Math.max(...alvo.map((v,i)=>Math.abs(t[i]-v)/(i===3?25:v*.1)));
+ const custo=t=>Math.max(0,erro(t)-1)*20+erro(t)+Math.max(0,t[4]/(energia*.021)-1)*4;
+ let melhor=menu;
+ if(erro(menu.total)<=1&&menu.total[4]<=energia*.021)return menu;
+ const excesso=menu.total[0]>meta[0]*1.08;
+ const {evitar,proteina}=opcoesMenu();
+ const pratos=menu.pratos.map(([nome,itens])=>[nome,itens.map(x=>x.slice())]);
+ let pos=menu.pos;
+ function tentar(peso){
+   const copia=pratos.map(([nome,itens])=>[nome,itens.map(x=>x.slice())]);
+   const total=ajustarPorcoes(copia,pos,alvo,peso);
+   if(custo(total)<custo(melhor.total)&&(!dentroDoPlano(melhor.total,meta,energia)||dentroDoPlano(total,meta,energia)))
+     melhor={pos,pratos:copia,total};
+   return dentroDoPlano(melhor.total,meta,energia)&&melhor.total[4]<=energia*.021;
+ }
+ if(tentar(.11))return melhor;
+ if(excesso){
+   for(const [nome,itens] of pratos){
+     if(principalDia(nome))continue;
+     for(let i=itens.length-1;i>=0;i--)if([...principaisProteicas,'ovo'].includes(itens[i][0])&&itens.length>2)itens.splice(i,1);
+     if(itens.some(([k])=>k==='milho')&&itens.length===2&&itens.some(([k])=>k==='azeite'))itens.push(['cenoura',70]);
+   }
+   if(tentar(.12))return melhor;
+   // Quando a proteína já está coberta, redistribuir o pós sólido.
+   if(menu.pos.length===2&&menu.pos[1][0]===proteina&&menu.pos[1][1]>65){
+     const [[base,g],[fonte,q]]=menu.pos;
+     const resto=(q-65)*tabela[fonte][4]/100;
+     const baseNova=Math.min(tetos[base],g+Math.round(resto*100/tabela[base][4]));
+     const fruta=Math.round((resto-(baseNova-g)*tabela[base][4]/100)*100/tabela.banana[4]);
+     pos=[[base,baseNova],[fonte,65]];
+     if(fruta>=30)pos.push(['banana',Math.min(fruta,tetos.banana)]);
+     if(tentar(.18))return melhor;
+   }
+   const jantar=pratos.find(([n])=>n==='Jantar')[1];
+   const item=jantar.find(([k])=>k===proteina);
+   if(item)for(const id of ['ovo','tofu']){
+     if(evitar.has(id)||jantar.some(x=>x[0]===id))continue;
+     item[0]=id;item[1]=90;
+     if(tentar(.18))return melhor;
+   }
+ }
+ if(melhor.total[4]>energia*.021||excesso){
+   for(const [nome,itens] of pratos){
+     if(principalDia(nome))continue;
+     for(const item of itens){
+       const troca=({pao:'mandioca',aveia:'milho',abacate:'castanha'})[item[0]];
+       if(troca&&!evitar.has(troca)&&!itens.some(([id])=>id===troca))item[0]=troca;
+     }
+   }
+   if(tentar(.22))return melhor;
+ }
+ if(melhor.total[4]>energia*.021)tentar(.55);
+ return melhor;
+}
+
 // alimentacao.js
 function numero(x, n = 0) {
   return x.toLocaleString("pt-BR", { minimumFractionDigits: n, maximumFractionDigits: n });
@@ -3523,18 +3669,7 @@ function opcoesMenu(){
   return {base,proteina,evitar};
 }
 function montarMenu(meta,extra,energia=energiaMenu(meta)){
-  const menu=montarBase(meta,extra,energia);
-  if(menu.total[4]>energia*.021){
-    let melhor=menu;
-    for(const trocar of [false,true]){
-      const pratos=menu.pratos.map(([nome,itens])=>[nome,itens.map(([k,g])=>[trocar&&k==='lentilha'&&!itens.some(([id])=>id==='arroz')?'arroz':k,g])]);
-      const total=ajustarPorcoes(pratos,menu.pos,[...meta,energia],trocar ? .42 : .72);
-      if(total[4]<melhor.total[4]&&dentroDoPlano(total,meta,energia))melhor={pratos,pos:menu.pos,total};
-      if(melhor.total[4]<=energia*.021)break;
-    }
-    return melhor;
-  }
-  return menu;
+  return calibrarMenu(montarBase(meta,extra,energia),meta,energia);
 }
 function montarBase(meta, extra, energia) {
   const {base,proteina,evitar}=opcoesMenu();
@@ -3633,16 +3768,16 @@ function montarBase(meta, extra, energia) {
 
 // Mínimos quadrados com limites por porção e por prato. A meta de energia
 // é independente dos três macros. O pós já está fixado no saldo inicial.
-function ajustarPorcoes(pratos,pos,alvo,pesoFibra=.33){
+function ajustarPorcoes(pratos,pos,alvo,pesoFibra=.20){
   // Referência de fibras usada como preferência leve, sem limite clínico.
 
-  const referenciaFibra=alvo[3]*.014;
+  const referenciaFibra=alvo[3]*.016;
   const escala=[1.05/alvo[0],1.06/alvo[1],1/alvo[2],8/alvo[3],pesoFibra/referenciaFibra];
   const saldo=somaMenu(pos).map((v,i)=>(v-(alvo[i]??referenciaFibra))*escala[i]);
   const minimoBase=k=>Math.ceil(tetos[k]*(['frango','peixe','carne'].includes(k) ? .16 : .21));
   const vars=[];
   for(const [nome,itens] of pratos){
-    const minimo=k=>["Almoço","Jantar"].includes(nome)&&["frango","carne","peixe","tofu","soja","firme"].includes(k)?80:minimoBase(k);
+    const minimo=k=>Math.max(pisoPrato(nome,k),minimoBase(k));
     const grupo={massa:0};
     let reserva=itens.reduce((s,[k])=>s+minimo(k),0);
     for(const item of itens){
@@ -4022,9 +4157,13 @@ $('filtros').onchange=()=>{alimentacao();salvarLocal()};
 
 // backup.js
 function preferenciasAtuais(){
- return {movimentos:movimentos(),tipo:val('dietaTipo'),base:val('basePrato'),proteina:val('fonte'),deficit:$('deficit').checked};
+ return {minCardio:val("minCardio"),movimentos:movimentos(),tipo:val('dietaTipo'),base:val('basePrato'),proteina:val('fonte'),deficit:$('deficit').checked};
+}
+function preferenciaCardio(v){
+ return [...$('minCardio').options].some(op=>op.value===v)?v:'auto';
 }
 function aplicarPreferencias(p={}){
+ $('minCardio').value=preferenciaCardio(p.minCardio);
  aplicarMovimentos(p.movimentos);
  $('dietaTipo').value=['vegetariana','vegana'].includes(p.tipo)?p.tipo:'livre';
  opcoesMenu();
@@ -4085,7 +4224,7 @@ function validarCompleto(texto){
    !['arroz','macarrao','mandioca','batata'].includes(p.base)||
    !['frango','carne','peixe','firme','soja','tofu', ''].includes(p.proteina)||
    [p.deficit,d.escuro,d.posLiquido].some(v=>typeof v!=='boolean'))throw Error('Preferências');
- const preferencias={movimentos:p.movimentos,tipo:p.tipo,base:p.base,proteina:p.proteina,deficit:p.deficit};
+ const preferencias={minCardio:preferenciaCardio(p.minCardio),movimentos:p.movimentos,tipo:p.tipo,base:p.base,proteina:p.proteina,deficit:p.deficit};
  const existe=k=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(D.ex,k);
  function codigo(chave){
    if(typeof chave!=='string'||chave.length>1800)throw Error("Identificador");
@@ -4340,7 +4479,7 @@ function painelSemana(){
   for(const [foco,n] of totais){
     const dias=(hoje-Date.parse(ultima.get(foco)))/86400000;
     const quando=dias===0?'hoje':dias===1?'ontem':dias>1?'há '+dias+' dias':'sem registro';
-    caixa.append(linhaGrafico(foco,n,Math.max(...totais.values()),n+' séries · '+quando));
+    caixa.append(linhaGrafico(foco,n,Math.max(...totais.values()),quantidade(n,'série','séries')+' · '+quando));
   }
   const titulo=document.createElement('h3');titulo.textContent='Maior carga por dia';
   const grafico=document.createElement('div');caixa.append(titulo);
@@ -4400,7 +4539,7 @@ function ferramentasMenu(menu,meta,energia,original){
     for(const novo of grupo){
       if(evitar.has(novo)||itens.some(([id])=>id===novo))continue;
       const peso=Math.round(g*tabela[k][4]/tabela[novo][4]);
-      if(["Almoço","Jantar"].includes(nome)&&["frango","peixe","carne","soja","tofu","firme"].includes(novo)&&peso<80)continue;
+      if(peso<pisoPrato(nome,novo))continue;
       if(peso<1||peso>tetos[novo]||itens.reduce((n,x)=>n+x[1],0)-g+peso>650)continue;
       const copia=JSON.parse(JSON.stringify(pratos));
       copia[p][1][i]=[novo,peso];
@@ -4623,9 +4762,9 @@ function metricas(){
  }
  let n=semanas.has(0)?0:1,seq=0;while(semanas.has(n++))seq++;
  const meta=extras.meta||agenda.length;
- $('placar').textContent=sessoes.size+' de '+meta+' treinos';
+ $('placar').textContent=sessoes.size+' de '+quantidade(meta,'treino','treinos');
  $('marco').style.width=Math.min(100,sessoes.size/meta*100)+'%';
- $('res81').textContent=series+' séries registradas · '+seq+(seq===1?' semana ativa':' semanas seguidas');
+ $('res81').textContent=quantidade(series,'série registrada','séries registradas')+' · '+seq+(seq===1?' semana ativa':' semanas seguidas');
  $('agua81').textContent=numero((extras.agua[data]||0)/1000,2)+' L';
  $('menos81').disabled=!extras.agua[data];
  $('recordes81').textContent=pr.size?'':'Registre uma carga para ver seu recorde.';
@@ -4742,7 +4881,7 @@ function resumoSemana(media,data,render){
   const completos=new Set(treinos.filter(h=>h.arquivado&&h.sessaoCompleta).map(idSessao));
   const itens=datas.flatMap(itens82),total=soma82(itens),agua=datas.reduce((n,k)=>n+(extras.agua[k]||0),0);
   const dia=k=>k.slice(5).split('-').reverse().join('/');
-  box.innerHTML='<h3>Semana de '+dia(datas[0])+' a '+dia(datas[6])+'</h3><div class="balancoSemana"><b>'+completos.size+' treinos</b><b>'+treinos.reduce((n,h)=>n+(h.registros?.length||0),0)+' séries</b><b>'+numero(agua/1000,2)+' L</b></div>';
+  box.innerHTML='<h3>Semana de '+dia(datas[0])+' a '+dia(datas[6])+'</h3><div class="balancoSemana"><b>'+quantidade(completos.size,'treino','treinos')+'</b><b>'+quantidade(treinos.reduce((n,h)=>n+(h.registros?.length||0),0),'série','séries')+'</b><b>'+numero(agua/1000,2)+' L</b></div>';
   const p=document.createElement('p');
   p.textContent=itens.length?'Consumo registrado em '+datas.filter(k=>itens82(k).length).length+' de 7 dias · '+total.map((v,i)=>rotulos82[i]+' '+(v===null?'incompleto':numero(v,i?1:0)+(i?' g':' kcal'))).join(' · '):'Sem alimentos registrados nesta semana.';
   box.append(p,botao('Reiniciar progressão',()=>{
@@ -4782,6 +4921,7 @@ if(document.querySelector('link[rel=manifest]')&&navigator.serviceWorker){
  $('modal').addEventListener('close',()=>{clearTimeout(atrasoRede);atrasoRede=setTimeout(estadoRede,500)});
 }
 
+function quantidade(n,um,varios){return n+' '+(n===1?um:varios)}
 let metasAtivas=null;
 const novoDia=()=>({meta:[...livro.padrao],ref:['Café da manhã','Almoço','Jantar'].map(nome=>({nome,itens:[]}))});
 function assinaturaPerfil(){
@@ -4878,7 +5018,7 @@ function orientarInstalacao(){
   $('extra').append(guia);
   const instrucoes=document.createElement('p');guia.append(instrucoes);
   if(location.protocol==='file:'||!document.querySelector('link[rel=manifest]')){
-    instrucoes.textContent='Esta cópia já funciona offline. Abra o HTML em um navegador e exporte o backup antes de trocar de arquivo ou aparelho. A instalação como aplicativo requer a versão web em HTTPS.';
+    instrucoes.textContent='Esta cópia já funciona offline. Abra o HTML em um navegador e exporte o backup antes de trocar de arquivo ou aparelho. Para adicionar à Tela de Início no iPhone, abra a versão web do RITMO no Safari.';
     return;
   }
   instrucoes.textContent='No Android ou computador, procure Instalar aplicativo no menu do navegador. No iPhone, abra no Safari e escolha Compartilhar e Adicionar à Tela de Início. A disponibilidade depende do navegador.';
@@ -4915,5 +5055,86 @@ function orientarInstalacao(){
 }
 orientarInstalacao();
 
+
+// baixar.js
+// Nenhum identificador pessoal é incluído no APK ou no endereço de abertura.
+const janelaApp=$('instalarApp');
+const portatil=!document.querySelector('link[rel=manifest]');
+const noIos=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const apkLocal='';
+let instaladorUrl;
+$('abrirApp').onclick=()=>{
+ $('instAndroid').hidden=noIos;
+ $('instApple').hidden=!noIos;
+ if(noIos)$('instApple').textContent=portatil?'Para adicionar à Tela de Início, abra a versão web do RITMO no Safari. O arquivo HTML local funciona offline, mas não pode ser instalado.':'No Safari, toque em Compartilhar e escolha Adicionar à Tela de Início.';
+ $('salvarAntes').hidden=!perfil||!$('form').hidden;
+ $('importarApp').disabled=!!perfil&&!$('form').hidden;
+ $('continuidade').textContent=portatil?'Esta cópia HTML tem dados próprios. Para levá-los ao app, exporte um backup e restaure no destino.':perfil&&$('guardar').checked&&$('conflito').hidden?'Seu plano está salvo aqui. Abra o aplicativo no mesmo aparelho e perfil do navegador. Se ele abrir sem dados, restaure seu backup.':'Para retomar automaticamente, ative Salvar neste navegador no perfil. Se usar outro navegador, leve um backup.';
+ janelaApp.showModal();
+ atualizarMidias();
+};
+$('sairApp').onclick=()=>janelaApp.close();
+$('salvarAntes').onclick=()=>{exportarTudo();$('statusTransferencia').textContent='Confira o arquivo JSON em Downloads e guarde-o em local privado. O backup não contém a triagem.'};
+$('importarApp').onclick=()=>{janelaApp.close();$('arquivoTudo').click()};
+$('apkApp').onclick=()=>{
+ const a=document.createElement('a');a.download='RITMO_Android_Previa.apk';
+ if(portatil&&!instaladorUrl){
+   const bytes=Uint8Array.from(atob(apkLocal),c=>c.charCodeAt(0));
+   instaladorUrl=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.android.package-archive'}));
+ }
+ a.href=portatil?instaladorUrl:'./'+a.download;a.click();
+};
+janelaApp.addEventListener('close',()=>{
+ $('statusTransferencia').textContent='';
+ if(instaladorUrl){const antigo=instaladorUrl;instaladorUrl=null;setTimeout(()=>URL.revokeObjectURL(antigo),30000)}
+});
+const listaMidias=portatil?[]:[...new Set(Object.values(imagens).map(x=>new URL(x.mp4,location.href).href))];
+let recebendo=false,cancelarMidia;
+async function midiasPendentes(){
+ if(!navigator.serviceWorker?.controller||!window.caches)throw Error();
+ const prefixo=new URL('.',location.href).href+'::ritmo-app-cache-';
+ const chave=(await caches.keys()).find(k=>k.startsWith(prefixo));
+ if(!chave)throw Error();
+ const salvos=new Set((await (await caches.open(chave)).keys()).map(req=>req.url));
+ return listaMidias.filter(url=>!salvos.has(url));
+}
+async function atualizarMidias(){
+ if(recebendo)return;
+ const btn=$('baixarMidias'),estado=$('statusMidias'),barra=$('barraMidias');
+ barra.max=Object.keys(imagens).length;btn.hidden=true;
+ if(portatil){barra.value=barra.max;estado.textContent='Todos os vídeos estão incluídos neste HTML. O aplicativo usa o armazenamento do navegador.';return}
+ try{
+   const faltam=await midiasPendentes();
+   barra.value=barra.max-faltam.length;
+   estado.textContent=barra.value+' de '+barra.max+' vídeos salvos neste navegador. '+(faltam.length?'Baixe com Wi-Fi. Mantenha o app aberto.':'Prontos para uso offline.');
+   btn.hidden=!faltam.length;btn.textContent=barra.value?'Continuar download':'Baixar todos os vídeos';
+ }catch{barra.removeAttribute('value');estado.textContent='Conecte-se e aguarde a ativação do modo offline. Se necessário, recarregue a página.'}
+}
+navigator.serviceWorker?.addEventListener('controllerchange',()=>{if(janelaApp.open)atualizarMidias()});
+$('baixarMidias').onclick=async()=>{
+ if(recebendo){cancelarMidia.abort();return}
+ recebendo=true;cancelarMidia=new AbortController();
+ const signal=cancelarMidia.signal,barra=$('barraMidias'),estado=$('statusMidias');
+ $('baixarMidias').textContent='Pausar download';
+ let erro=false;
+ try{
+   const fila=await midiasPendentes();
+   const baixar=async()=>{
+     while(fila.length&&!signal.aborted){
+       try{
+         const r=await fetch(fila.shift(),{signal});
+         if(r.status!==200||!r.headers.get('Content-Type')?.startsWith('video/'))throw Error();
+         await r.arrayBuffer();barra.value++;
+         estado.textContent='Baixando vídeos · '+barra.value+' de '+barra.max;
+       }catch{if(!signal.aborted)erro=true}
+     }
+   };
+   await Promise.all([baixar(),baixar()]);
+ }catch{erro=true}
+ finally{
+   recebendo=false;await atualizarMidias();estadoRede();
+   if(!signal.aborted&&barra.value<barra.max)estado.textContent+=erro?' Confira a conexão e tente novamente.':' Verifique o espaço disponível.';
+ }
+};
 
 </script></html>

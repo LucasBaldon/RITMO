@@ -35,7 +35,8 @@ function minutosIniciais(t,n,o,cardio) {
 }
 let caminhadas=new Set();
 function sobraCaminhada(s){
-  return permiteComplemento() ? Math.max(0,Math.min(900,s.contexto[2]*60-s.tempo-Math.round(60*s.cardioInfo.minutos),2700-Math.round(60*s.cardioInfo.minutos))):0;
+  if([0,2].includes(s.contexto[0])&&val("minCardio")!=="auto")return 0;
+  return s.cardioInfo.minutos>0&&permiteComplemento() ? Math.max(0,Math.min(900,s.contexto[2]*60-s.tempo-Math.round(60*s.cardioInfo.minutos),2700-Math.round(60*s.cardioInfo.minutos))):0;
 }
 function aplicarCaminhada(s){
   const livre=sobraCaminhada(s);
@@ -120,6 +121,7 @@ function blocoInicial(s) {
 // A mesma regra de carga e tempo atende ao planejamento e às trocas.
 // Agrupe variantes pelo movimento final, inclusive quando o aparelho muda.
 function familia(code){
+ if(code==='mesa_flexora'||code.includes('flexão de joelhos deslizando')||code==='posterior')return 'flexao-joelho';
  const padroes=[/panturrilha|calcanhar$|^ponta$/, /barra fixa/, /remada/, /puxada/, /agachamento (com halteres|goblet|sem carga)/,
  /supino[_ ]inclinado|flexão com pés/, /supino|flexão de braços/, /desenvolvimento|pike/,
  /crucifixo[_ ]inverso|elevação em T/, /lateral/, /abdominal|abdomen/, /ponte de glúteos|pélvica|pelvica/,
@@ -147,8 +149,9 @@ function prescricao(code,indice,nivel,objetivoId){
 }
 
 function avisoFiltros(s){
-  if(!s?.excluidos?.length)return "";
+  if(!s)return "";
   const faltam=s.alvos.filter(g=>!s.itens.some(x=>x[4]===nomesGrupo[g])).map(g=>nomesGrupo[g]);
+  if(!s.excluidos.length)return faltam.length?" Sem exercício direto para "+faltam.join(", ")+" nesta sessão. O tempo, a modalidade ou as trocas limitaram a seleção. Confira o volume da semana.":"";
   return " Movimentos excluídos pelos filtros ou adaptações deste dia — "+s.excluidos.join(", ")+". "+
     (faltam.length?"Sem exercício direto para "+faltam.join(", ")+". Consulte um profissional para adaptar a divisão. ":"")+
     "A sessão pode ser mais curta.";
@@ -181,7 +184,7 @@ function planejarSessao(bloco, nivel, objetivoId, minutosDisponiveis, modo) {
     if(filtrarVolume&&usados.has(g))return;
     usados.add(g);
     const ex={code,g,q:1,...prescricao(code,i,nivel,objetivoId)};
-    if (!focos.has(g) && !(corpo && [5, 6, 7].includes(g))) {
+    if (!focos.has(g)) {
       principais.push(ex);
       focos.add(g);
     } else extras.push(ex);
@@ -197,10 +200,14 @@ function planejarSessao(bloco, nivel, objetivoId, minutosDisponiveis, modo) {
       principais.push({code,g,pausa:75,reps:faixaApoio,tempo:40,q:1,comp:false});
     }
   }else{
+  // Reservar a barra supinada para bíceps e a remada para costas.
+  if(modo==="cal"&&alvos.includes(6)&&alvos.includes(2))incluir(8);
+  if(modo==="cal"&&alvos.includes(6))incluir(17);
   if(senior&&["misto","maq"].includes(modo)){
     for(const i of lista)incluir(i===10?11:i===8?9:i,"maq");
   }
   for (const i of lista) {
+    if(modo==="cal"&&alvos.includes(6)&&[6,7].includes(i))continue;
     if (modo === "cal" && i === 15) incluir(14);
     incluir(i);
   }
@@ -229,6 +236,17 @@ function planejarSessao(bloco, nivel, objetivoId, minutosDisponiveis, modo) {
     if(!principais.length)opcoes.slice(0,1).forEach(adicionar);
   }
   const cardioInfo=cardioPlano(objetivoId,nivel,minutosDisponiveis,bloco);
+  const opcional=[0,2].includes(objetivoId),preferencia=val('minCardio');
+  const manual=opcional&&preferencia!=='auto';
+  if(opcional){
+    const maximo=Math.floor(minutosDisponiveis*3/8);
+    const desejado=manual?Number(preferencia):Math.min(15,cardioInfo.minutos);
+    cardioInfo.minutos=Math.min(desejado,maximo);
+    if(manual){
+      cardioInfo.motivo+=' Preferência de '+desejado+' min, dentro do tempo disponível.';
+      if(!permiteComplemento())cardioInfo.minutos=Math.min(cardioInfo.minutos,15,cardioPlano(objetivoId,nivel,minutosDisponiveis,bloco).minutos);
+    }
+  }
   const cardioOriginal=cardioInfo.minutos;
   if(restrito()||temFiltro()||apoioPontual()||positivo()){
     cardioInfo.minutos=$("joelho").checked&&$("ombro").checked ? 0 : Math.min(15,cardioInfo.minutos);
@@ -256,7 +274,7 @@ function planejarSessao(bloco, nivel, objetivoId, minutosDisponiveis, modo) {
   }
   const peso=g=>prioridade(g)?4.8:auxiliar(g) ? (bloco.startsWith("abcd")?1:0.65):[0,2,3,4].includes(g)?1.3:1;
   const tetoGrupo=g=>prioridade(g)?10:auxiliar(g)?nivel+(bloco.startsWith("abcd")?3:2):7+nivel;
-  const limite=Math.min([0,9,11,12][nivel],Math.max(principais.length,alvos.length+2+nivel));
+  const limite=Math.min([0,corpo?10:9,11,12][nivel],Math.max(principais.length,alvos.length+2+nivel));
   const maxSeries=restrito()?Math.min(16,principais.length*2):[0,27,32,36][nivel];
   let series=exercicios.length;
   while(series<maxSeries){
@@ -266,7 +284,7 @@ function planejarSessao(bloco, nivel, objetivoId, minutosDisponiveis, modo) {
       if(restrito()&&(nova||e.q>=2))return;
       if(volumes[e.g]>=tetoGrupo(e.g))return;
       if(!nova&&e.q>=(prioridade(e.g)?4:Math.min(nivel+2,(e.comp?objetivo.series_comp:objetivo.series_iso)+nivel)))return;
-      const nota=volumes[e.g]/peso(e.g)+(nova?(volumes[e.g]?0.55:1.5):e.q*.22);
+      const nota=(nova&&!volumes[e.g]&&corpo?-1:0)+volumes[e.g]/peso(e.g)+(nova?(volumes[e.g]?0.55:1.5):e.q*.22);
       if(tempo+e.tempo+(nova?60:e.pausa)>disponivel)return;
       if(!best||nota<best.nota)best={e,nova,nota,custo:e.tempo+(nova?60:e.pausa)};
     }
@@ -298,11 +316,11 @@ function planejarSessao(bloco, nivel, objetivoId, minutosDisponiveis, modo) {
   const tetoOriginal = minutosDisponiveis<=90||temFiltro()||apoioPontual()||positivo()||restrito()||valLeve() ? cardio : Math.max(cardio,Math.floor(cardio+(45-cardio)*(minutosDisponiveis-90)/30));
   // Distribua apenas a folga em sessões longas, sem aumentar séries ou carga.
   const margemCardio=permiteComplemento()?Math.min(10,Math.max(0,Math.floor((minutosDisponiveis-60)/3))):0;
-  const tetoAerobico=Math.max(tetoOriginal,Math.min(30,cardio+margemCardio));
-  if(tetoAerobico>tetoOriginal&&total-tempo>cardio*60)cardioInfo.motivo+=" Parte do tempo livre foi reservada ao cardio.";
-  cardio=Math.min(tetoAerobico,(total-tempo)/60);
+  const tetoAerobico=opcional?cardio:Math.max(tetoOriginal,Math.min(30,cardio+margemCardio));
+  if(!opcional&&tetoAerobico>tetoOriginal&&total-tempo>cardio*60)cardioInfo.motivo+=" Parte do tempo livre foi reservada ao cardio.";
+  cardio=Math.max(0,Math.min(tetoAerobico,(total-tempo)/60));
   cardioInfo.minutos=cardio;
-  if(minutosDisponiveis>90&&!restrito()&&!temFiltro()&&!apoioPontual()&&!positivo()&&!valLeve())cardioInfo.motivo+=" O bloco aeróbico leva em conta o tempo disponível após o aquecimento, as séries e as pausas. Ajuste o ritmo à sua disposição.";
+  if(!opcional&&minutosDisponiveis>90&&!restrito()&&!temFiltro()&&!apoioPontual()&&!positivo()&&!valLeve())cardioInfo.motivo+=" O bloco aeróbico leva em conta o tempo disponível após o aquecimento, as séries e as pausas. Ajuste o ritmo à sua disposição.";
   exercicios.sort((a,b)=>Number(composto(b.code))-Number(composto(a.code)));
   const itens = exercicios.map((e) => [e.code, e.q, e.reps, e.pausa, nomesGrupo[e.g], e.tempo]);
   const distribuicao = volumes
@@ -324,7 +342,7 @@ function planejarSessao(bloco, nivel, objetivoId, minutosDisponiveis, modo) {
 }
 let ultimoPlano;
 function montar(divisao, diasNaSemana, nivel, objetivoId, minutos, modalidade) {
-  const chave = [divisao, diasNaSemana, nivel, objetivoId, minutos, modalidade, ...movimentos(),restrito(),assistido(),apoioPontual(),positivo(),val("idade")].join("/");
+  const chave = [divisao, diasNaSemana, nivel, objetivoId, minutos, modalidade,val("minCardio"), ...movimentos(),restrito(),assistido(),apoioPontual(),positivo(),val("idade")].join("/");
   if (ultimoPlano && ultimoPlano.chave === chave) return ultimoPlano.valor;
   const dias = rotinas[divisao] ? rotinas[divisao][2].slice(0, diasNaSemana) : modelosLetra[divisao];
   const valor = dias.map((b) => planejarSessao(b, nivel, objetivoId, minutos, modalidade));
@@ -361,11 +379,11 @@ function dur(s) {
   const tempoTexto = minutos + " min" + (segundos ? " " + segundos + " s" : "");
   return (
     s.itens.length +
-    " exercícios · " +
+    (s.itens.length===1?" exercício · ":" exercícios · ") +
     s.itens.reduce((a, x) => a + x[1], 0) +
-    " séries · ≈ " +
+    (s.itens.length===1&&s.itens[0][1]===1?" série · ≈ ":" séries · ≈ ") +
     tempoTexto +
-    (s.cardio ? " · " + relogio(60*s.cardio) + " de cardio incluídos" : "") +
+    (s.cardio ? " · Cardio incluído · " + relogio(60*s.cardio) : " · Sem cardio") +
     " · ≈ " + s.kcal + " kcal"
   );
 }

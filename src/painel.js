@@ -56,9 +56,9 @@ function metricas(){
  }
  let n=semanas.has(0)?0:1,seq=0;while(semanas.has(n++))seq++;
  const meta=extras.meta||agenda.length;
- $('placar').textContent=sessoes.size+' de '+meta+' treinos';
+ $('placar').textContent=sessoes.size+' de '+quantidade(meta,'treino','treinos');
  $('marco').style.width=Math.min(100,sessoes.size/meta*100)+'%';
- $('res81').textContent=series+' séries registradas · '+seq+(seq===1?' semana ativa':' semanas seguidas');
+ $('res81').textContent=quantidade(series,'série registrada','séries registradas')+' · '+seq+(seq===1?' semana ativa':' semanas seguidas');
  $('agua81').textContent=numero((extras.agua[data]||0)/1000,2)+' L';
  $('menos81').disabled=!extras.agua[data];
  $('recordes81').textContent=pr.size?'':'Registre uma carga para ver seu recorde.';

@@ -78,7 +78,7 @@ function painelSemana(){
   for(const [foco,n] of totais){
     const dias=(hoje-Date.parse(ultima.get(foco)))/86400000;
     const quando=dias===0?'hoje':dias===1?'ontem':dias>1?'há '+dias+' dias':'sem registro';
-    caixa.append(linhaGrafico(foco,n,Math.max(...totais.values()),n+' séries · '+quando));
+    caixa.append(linhaGrafico(foco,n,Math.max(...totais.values()),quantidade(n,'série','séries')+' · '+quando));
   }
   const titulo=document.createElement('h3');titulo.textContent='Maior carga por dia';
   const grafico=document.createElement('div');caixa.append(titulo);

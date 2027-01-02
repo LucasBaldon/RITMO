@@ -12,7 +12,21 @@ Aplicativo de portfólio de **Lucas Baldon do Nascimento** para planejar treinos
 4. Em **Alimentação**, confira o dia, os filtros, a estimativa de gasto e as trocas. A redução de 10% é uma simulação opcional quando disponível.
 5. No **Diário**, registre alimentos pela tabela ou pelo rótulo. As metas de hoje acompanham o plano adulto quando disponível e podem ser ajustadas manualmente. Para voltar aos valores calculados, escolha **Usar metas do plano**.
 
+## Instalação e dados
+
+O ícone ao lado da marca oferece o [APK de prévia para Android 8 ou superior](https://lucasbaldon.github.io/RITMO/RITMO_Android_Previa.apk). Ele tem assinatura de teste e abre o site oficial pelo navegador padrão. A primeira abertura precisa de internet. No iPhone, abra o site pelo Safari e use Compartilhar → Adicionar à Tela de Início.
+
+Para aproveitar os registros, use o mesmo navegador, aparelho e perfil com o salvamento ativo. Exporte um backup antes de mudar de ambiente e restaure o arquivo se os dados não aparecerem. O APK não inclui dados pessoais. O HTML portátil tem armazenamento separado.
+
+A prévia Android usa AndroidX Browser 1.8.0, Core 1.13.1, Collection 1.1.0 e Kotlin stdlib 1.9.24. Veja [licença Apache 2.0](LICENCA-APACHE.txt) e [fontes do aplicativo](android/).
+
 ## O que mudou
+
+- Treino de corpo inteiro com atenção a glúteos e bíceps, aviso de grupos sem exercício direto e correção de flexões de joelho repetidas.
+- Em hipertrofia e força, escolha cardio automático de até 15 minutos, sem cardio ou uma duração de 10 a 45 minutos. A duração respeita o tempo da sessão e as adaptações do perfil.
+- Porções recalibradas no almoço e no jantar e ajuste de proteína no objetivo Condicionamento. O gerador pode trocar a fonte de proteína do jantar.
+- A partir de 1.100 px, exercícios e indicadores aparecem lado a lado. Alimentação, diário e guia também aproveitam o espaço extra.
+- Ícone de instalação junto à marca, orientações para iPhone e prévia Android. Correções de singular e plural.
 
 - Treino reduzido por sessão, indicador de tempo e sugestão de divisão semanal. A caminhada opcional fica limitada a 15 minutos. A duração solicitada é um teto.
 - O diário mantém as metas do treino concluído, permite fixá-las e acompanha a mudança de data. A prévia de outro dia não substitui a meta atual. Há trocas de refeições completas quando os filtros, porções e margens de energia e macronutrientes permitem.
@@ -50,6 +64,11 @@ python -m playwright install chromium
 python tests/diario.py
 python tests/retomar.py
 python tests/equilibrio.py
+python tests/calibracao.py
+python tests/preferencias.py
+python tests/telas.py
+python tests/transferencia.py
+python tests/android.py
 ```
 
 A verificação de integridade compara a distribuição publicada, os vídeos, a sintaxe e o ZIP. A regressão do diário percorre exclusões, cancelamento, recarga e trocas de porção em 390 e 1.440 pixels. As capturas e os relatórios de builds antigas em `docs/` são registros históricos.
@@ -59,4 +78,3 @@ A verificação de integridade compara a distribuição publicada, os vídeos, a
 O projeto é educativo. As demonstrações são ilustrações. A triagem e os filtros de movimento não garantem segurança individual. O gasto energético, as porções e as metas são estimativas. O diário manual não filtra alérgenos. Confira os rótulos e o risco de contaminação cruzada. Algumas combinações de restrições deixam o plano sem uma fonte principal disponível e, nesse caso, o cardápio é ocultado.
 
 Leituras sobre [treino de força para jovens](https://www.mayoclinic.org/healthy-lifestyle/tween-and-teen-health/in-depth/strength-training/art-20047758), [atividade física e equilíbrio para pessoas idosas](https://www.cdc.gov/physical-activity-basics/guidelines/older-adults.html) e [triagem antes do exercício](https://www.exerciseismedicine.org/assets/page_documents/EIM%20exercise%20preparticipation%20screening.pdf). As regras específicas do aplicativo são escolhas de implementação.
-

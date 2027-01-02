@@ -82,7 +82,7 @@ function registroDeSeries(linha,s,i){
       render();
     });
     const regs=h?.registros||[],max=Number(faixa.match(/\d+/g).pop());
-    msg.textContent=regs.length?regs.length+' de '+q+' séries registradas.':'';
+    msg.textContent=regs.length?regs.length+' de '+quantidade(q,'série registrada','séries registradas')+'.':'';
     if(!restrito()&&!guiado(k)&&!positivo()&&!valLeve()&&!k.startsWith('cal:')&&!faixa.endsWith(' s')&&regs.length>=q&&regs.every(r=>r.reps>=max&&r.esforco!=='Alta'&&r.carga>0)){
       msg.textContent+=+val('idade')>=60?' Repita a carga em outras sessões. Só depois, com controle e sem dor, avalie o menor aumento disponível.':' Se manteve a técnica sem dor, considere o menor aumento de carga disponível na próxima sessão.';
     }

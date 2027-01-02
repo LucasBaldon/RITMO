@@ -5,7 +5,7 @@ function orientarInstalacao(){
   $('extra').append(guia);
   const instrucoes=document.createElement('p');guia.append(instrucoes);
   if(location.protocol==='file:'||!document.querySelector('link[rel=manifest]')){
-    instrucoes.textContent='Esta cópia já funciona offline. Abra o HTML em um navegador e exporte o backup antes de trocar de arquivo ou aparelho. A instalação como aplicativo requer a versão web em HTTPS.';
+    instrucoes.textContent='Esta cópia já funciona offline. Abra o HTML em um navegador e exporte o backup antes de trocar de arquivo ou aparelho. Para adicionar à Tela de Início no iPhone, abra a versão web do RITMO no Safari.';
     return;
   }
   instrucoes.textContent='No Android ou computador, procure Instalar aplicativo no menu do navegador. No iPhone, abra no Safari e escolha Compartilhar e Adicionar à Tela de Início. A disponibilidade depende do navegador.';

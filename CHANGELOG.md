@@ -2,6 +2,14 @@
 
 ## 8.1 · 31/12/2026
 
+### Revisão de 01/01/2027 · Treino, alimentação e desktop
+
+- Treino de corpo inteiro com atenção a glúteos e bíceps, aviso de grupos sem exercício direto e correção de flexões de joelho repetidas.
+- Em hipertrofia e força, escolha cardio automático de até 15 minutos, sem cardio ou uma duração de 10 a 45 minutos. A duração respeita o tempo da sessão e as adaptações do perfil.
+- Porções recalibradas no almoço e no jantar e ajuste de proteína no objetivo Condicionamento. O gerador pode trocar a fonte de proteína do jantar.
+- A partir de 1.100 px, exercícios e indicadores aparecem lado a lado. Alimentação, diário e guia também aproveitam o espaço extra.
+- Ícone de instalação junto à marca, orientações para iPhone e prévia Android. Correções de singular e plural.
+
 ### Atualização de 01/01/2027
 
 - Treino reduzido por sessão, indicador de tempo e sugestão de divisão semanal. A caminhada opcional fica limitada a 15 minutos. A duração solicitada é um teto.
@@ -67,4 +75,3 @@ Rotação por conclusão, carga decimal, triagem e adaptações, filtros aliment
 ## 2026.12.29.2 · Distribuição pública de referência
 
 Hidratação junto aos macros e ajuste de gasto ao incluir ou remover caminhada. [Pacote anterior](https://github.com/LucasBaldon/RITMO/raw/e22ca9fe7b56d40f41478d6d86efa5ef5232571f/builds/RITMO-2026.12.29.2.zip).
-

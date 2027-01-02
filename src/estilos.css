@@ -243,3 +243,46 @@ header{max-width:960px;gap:8px}header .brand{margin-right:auto}
 #trocasMenu select{min-width:0;max-width:100%;margin:5px 0}
 .balancoSemana b{background:#549e921a;border-radius:12px;flex:auto;padding:10px;text-align:center}
 #grafico svg{display:block;width:100%;max-width:440px;margin:auto;color:var(--ink,currentColor)}
+header .brand #abrirApp,#sairApp{display:inline-grid;place-items:center;flex:none;width:42px;height:42px;min-height:42px;padding:0;margin-left:5px;border-radius:50%;border:1px solid var(--line);background:transparent;color:inherit}
+#sairApp{font-size:24px}
+#instalarApp{max-height:90vh;overflow:auto;color:inherit;font-size:14px;line-height:1.55}
+#instalarApp h2{font-size:24px;line-height:1.2;margin:14px 0}
+#instalarApp button:not(#sairApp){width:100%;margin:5px 0}
+#instalarApp #apkApp,#instalarApp #baixarMidias{background:#4055c4;color:white}
+#instalarApp small{display:block;line-height:1.5;margin:7px 0;color:inherit}
+#instalarApp progress{width:100%;height:10px;accent-color:var(--lim)}
+#instalarApp .seloApp{letter-spacing:1.5px;color:var(--lim)}
+#instalarApp [hidden]{display:none!important}
+
+/* Em telas largas a ficha e os indicadores têm colunas independentes. */
+@media screen and (min-width:1100px){
+ body:has(#fluxo.pronto) header,#fluxo.pronto,#conflito{max-width:1480px;width:96%}
+ #fluxo.pronto{display:grid;grid-template-columns:minmax(0,1fr) minmax(600px,1.3fr);gap:14px 24px;align-items:center}
+ #fluxo.pronto>*{grid-column:1/-1}
+ #fluxo.pronto:has(#lembreteBackup:not([hidden])) #estadoOffline{grid-column:1;margin:0}
+ #fluxo.pronto #lembreteBackup{grid-column:2;margin:0;padding:7px 12px}
+ #lembreteBackup button{min-height:36px;padding:7px 12px}
+ #resultado .hero{padding:20px 26px;margin:0 0 14px}
+ #resultado #menu{margin:0 0 18px}
+ #work:not([hidden]){display:grid;grid-template-columns:minmax(0,2.1fr) minmax(335px,1fr);grid-template-rows:auto auto auto 1fr;gap:16px 22px;align-items:start}
+ #work>*{min-width:0}
+ #work>#tabs{grid-area:1/1;margin:0}
+ #work>#lista{grid-area:2/1/-1/2;margin:0}
+ #work>.painel:first-child{grid-area:1/2/3/3;margin:0;padding:20px;line-height:1.55}
+ #work #proximo{display:block;margin:8px 0}
+ #work #orientacao{margin-top:12px}
+ #work>#hoje81{grid-area:3/2;margin:0}
+ #hoje81 .capa81{grid-template-columns:1fr;gap:12px;padding:18px}
+ #hoje81 .capa81 strong{font-size:22px}
+ #info:not([hidden]),#diario:not([hidden]),#guia:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;column-gap:30px}
+ :is(#info,#diario,#guia)>*{grid-column:1/-1;min-width:0}
+ #info>#rotina,#info>#nutri{grid-column:1}
+ #info>#diaLabel,#info>#dieta{grid-column:2}
+ #guia>.grupoG{grid-column:auto}
+ #diario>#total82{grid-area:3/1/6/2}
+ #diario>#tools82{grid-area:3/2}
+ #diario>details:first-of-type{grid-area:4/2}
+ #diario>#refs82{grid-area:5/2}
+ #diario:not([hidden]){grid-template-rows:auto auto auto auto 1fr auto}
+ #historico82 .cal-grid{gap:10px}
+}

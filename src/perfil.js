@@ -1,6 +1,7 @@
 let anterior = null;
 $("rotinaPerfil").innerHTML = $("atividade").innerHTML;
 function ajustarRotina() {
+  $('escolhaCardio').hidden=!['0','2'].includes(val('obj'));
   $("textoRotina").textContent =
     val("idade") && +val("idade") < 18
       ? "Atividade habitual da semana, incluindo treinos"
@@ -37,7 +38,7 @@ function restaurarCampos(d) {
 $("editar").onclick = () => {
   anterior = {
     aba:!$("diario").hidden?"diario":!$("historico82").hidden?"hist":!$("guia").hidden?"guia":!$("info").hidden,
-    gravida:val('gravida'),mov:movimentos(),perguntas:perguntasDOM.map(el=>el.value),ok:$("liberado").checked,
+    minCardio:val("minCardio"),gravida:val('gravida'),mov:movimentos(),perguntas:perguntasDOM.map(el=>el.value),ok:$("liberado").checked,
     dados: Object.fromEntries(campos.map((k) => [k, val(k)])),
     guardar: $("guardar").checked,
     status: $("localstatus").textContent,
@@ -57,6 +58,7 @@ $("cancelarEdicao").onclick = () => {
   }
   restaurarCampos(anterior.dados);
   $('gravida').value=anterior.gravida;
+  $("minCardio").value=anterior.minCardio;
   aplicarMovimentos(anterior.mov);
   perguntasDOM.forEach((el,i)=>el.value=anterior.perguntas[i]);
   $("liberado").checked=anterior.ok;avisoSaude();

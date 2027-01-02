@@ -11,8 +11,8 @@ VERSION = "8.1"
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "dist"
 MODULES = """dados imagens interface perfil impressao diario detalhes sessao treino
-historico execucao seguranca alimentacao backup persistencia semana trocasMenu
-treinador painel equilibrio inicio instalacao""".split()
+historico execucao seguranca porcoes alimentacao backup persistencia semana trocasMenu
+treinador painel equilibrio inicio instalacao baixar""".split()
 
 
 def read(path):
@@ -34,7 +34,9 @@ def embed(match):
 
 def build():
     (OUT / "media").mkdir(parents=True, exist_ok=True)
-    layout = read("src/layout.html").replace("{{VERSAO}}", VERSION)
+    apk = ROOT / "assets/RITMO_Android_Previa.apk"
+    shutil.copyfile(apk,OUT/apk.name)
+    layout = read("src/layout.html").replace("{{PESO_APK}}",("%.2f"%(apk.stat().st_size/1e6)).replace(".",",")).replace("{{VERSAO}}", VERSION)
     layout = layout.replace("/* ESTILOS */", read("src/estilos.css"))
     js = "".join("// " + m + ".js\n" + read("src/" + m + ".js") + "\n" for m in MODULES)
     if "</script" in js.lower():
@@ -43,6 +45,8 @@ def build():
     local, count = re.subn(r"\./(media/[a-f0-9]{24}\.mp4)", embed, page)
     if count != 69 or local.count("data:image/webp;base64,") != 138:
         raise ValueError("Catálogo incompleto")
+    local=local.replace("{{APK_LOCAL}}",base64.b64encode(apk.read_bytes()).decode("ascii"))
+    page=page.replace("{{APK_LOCAL}}","")
     write("Ritmo_Local.html", local)
     links = '<link rel="manifest" href="app.webmanifest"><link rel="icon" href="192.png"><link rel="apple-touch-icon" href="192.png">'
     web = page.replace("<title>", links + "<title>").replace("connect-src 'none'", "connect-src 'self'")
@@ -68,7 +72,7 @@ def build():
     for i, part in enumerate((data[:pivot], data[pivot:]), 1):
         (OUT / f"RITMO_Build_{VERSION}.part{i}").write_bytes(part)
     page = read("assets/download.html").replace("{{VERSAO}}", VERSION)
-    write(f"RITMO_Build_{VERSION}.html", page.replace("{{SHA256}}", hashlib.sha256(data).hexdigest()))
+    write(f"RITMO_Build_{VERSION}.html", page.replace("{{TAMANHO}}",("%.2f"%(len(data)/1e6)).replace(".",",")).replace("{{SHA256}}", hashlib.sha256(data).hexdigest()))
 
 if __name__ == "__main__":
     build()

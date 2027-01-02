@@ -1,0 +1,20 @@
+plugins { id 'com.android.application' version '8.7.3' }
+android {
+    namespace 'io.github.lucasbaldon.ritmo.preview'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'io.github.lucasbaldon.ritmo.preview'
+        minSdk 26
+        targetSdk 35
+        versionCode 81
+        versionName '8.1'
+    }
+    sourceSets {
+        main {
+            manifest.srcFile 'manifest-gradle.xml'
+            java.srcDirs=['src']
+            res.srcDirs=['res']
+        }
+    }
+}
+dependencies { implementation 'androidx.browser:browser:1.8.0' }

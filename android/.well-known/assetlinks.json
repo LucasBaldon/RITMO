@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.lucasbaldon.ritmo.preview",
+      "sha256_cert_fingerprints": [
+        "6F:68:7C:67:8F:FE:68:42:54:EB:17:96:01:A0:A0:D7:63:C6:29:EE:11:46:91:61:EC:E4:2D:3D:F4:F7:3C:D8"
+      ]
+    }
+  }
+]
